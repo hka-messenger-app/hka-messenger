@@ -550,7 +550,7 @@ async function recGo(){if(!MR){try{MS=await navigator.mediaDevices.getUserMedia(
 function recCancel(){clearInterval(RI);if(MR){MR.onstop=null;try{MR.stop()}catch(e){}if(MS)MS.getTracks().forEach(t=>t.stop());MR=null}closeS()}
 function fitVV(){const v=window.visualViewport;if(!v)return;$('#app').style.height=v.height+'px';scrollTo(0,0);const m=$('#msgs');if(m&&scr=='chat')m.scrollTop=m.scrollHeight}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitVV);visualViewport.addEventListener('scroll',fitVV)}
-Object.assign(window,{adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,rpt,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,addF,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang});
+Object.assign(window,{$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,rpt,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,addF,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang});
 render();
 </script>
 </body>
