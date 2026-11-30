@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HKA Messenger</title>
+<style>
+  :root {
+    --primary: #007bff;
+    --primary-dark: #0056d2;
+    --primary-grad: linear-gradient(135deg, #1b8dff 0%, #005ce6 100%);
+    --bg-wave: linear-gradient(180deg, #dff0ff 0%, #f5faff 45%, #e3f2ff 78%, #82c2ff 100%);
+    --card-bg: rgba(255, 255, 255, 0.88);
+    --card-solid: #ffffff;
+    --text: #111827;
+    --text-sec: #6b7280;
+    --border: rgba(0, 123, 255, 0.14);
+    --bubble-other: #ffffff;
+    --bubble-me: linear-gradient(135deg, #1a8cff 0%, #0062e6 100%);
+    --shadow: 0 4px 16px rgba(0, 102, 255, 0.08);
+    --font-scale: 1;
+  }
+
+  [data-theme="dark"] {
+    --bg-wave: linear-gradient(180deg, #0b1526 0%, #101d33 50%, #091220 100%);
+    --card-bg: rgba(22, 34, 56, 0.9);
+    --card-solid: #162238;
+    --text: #f3f4f6;
+    --text-sec: #9ca3af;
+    --border: rgba(255, 255, 255, 0.09);
+    --bubble-other: #1e2d47;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  [data-chat-theme="purple"] {
+    --primary: #7c3aed;
+    --primary-dark: #5b21b6;
+    --primary-grad: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+    --bubble-me: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  }
+  [data-chat-theme="green"] {
+    --primary: #059669;
+    --primary-dark: #047857;
+    --primary-grad: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    --bubble-me: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg-wave);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    font-size: calc(15px * var(--font-scale));
+  }
+
+  /* Decorative Blue Waves matching screenshot */
+  .wave-top, .wave-bottom {
+    position: fixed;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wave-top { top: 0; height: 140px; opacity: 0.65; }
+  .wave-bottom { bottom: 0; height: 160px; opacity: 0.85; }
+
+  .hidden { display: none !important; }
+  svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+
+  /* Top App Bar */
+  .top-bar {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 10px;
+  }
+  .top-title {
+    font-size: calc(21px * var(--font-scale));
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+  .circle-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: var(--card-bg);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+
+  /* Search Box */
+  .search-wrap {
+    position: relative;
+    z-index: 5;
+    padding: 0 16px 10px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    outline: none;
+    box-shadow: var(--shadow);
+    font-size: calc(14px * var(--font-scale));
+  }
+
+  /* Main Scrollable Area */
+  .main-area {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 16px 88px;
+  }
+
+  /* Empty Chats State (Matching 4th panel of screenshot) */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 68vh;
+    padding: 20px;
+  }
+  .empty-bubble-graphic {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,123,255,0.16) 0%, rgba(0,123,255,0.02) 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .empty-bubble-graphic svg {
+    width: 78px;
+    height: 78px;
+  }
+  .empty-title {
+    font-size: calc(20px * var(--font-scale));
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .empty-sub {
+    font-size: calc(14px * var(--font-scale));
+    color: var(--text-sec);
+    max-width: 240px;
+    line-height: 1.4;
+    margin-bottom: 22px;
+  }
+  .primary-pill-btn {
+    background: var(--primary-grad);
+    color: #fff;
+    border: none;
+    padding: 13px 28px;
+    border-radius: 28px;
+    font-size: calc(15px * var(--font-scale));
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 102, 255, 0.3);
+  }
+
+  /* Chat & People List Cards */
+  .list-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--primary-grad);
+    color: #fff;
+    font-weight: 700;
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .online-dot {
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    width: 12px;
+    height: 12px;
+    background: #22c55e;
+    border: 2px solid var(--card-solid);
+    border-radius: 50%;
+  }
+  .list-info { flex: 1; min-width: 0; }
+  .list-name { font-weight: 700; font-size: calc(15px * var(--font-scale)); margin-bottom: 3px; }
+  .list-sub {
+    font-size: calc(13px * var(--font-scale));
+    color: var(--text-sec);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .list-time { font-size: 11px; color: var(--text-sec); }
+
+  /* Stories Row / Grid */
+  .story-card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .story-ring {
+    padding: 3px;
+    border-radius: 50%;
+    background: var(--primary-grad);
+  }
+
+  /* Settings Screen (Matching 3rd panel of screenshot) */
+  .section-label {
+    font-size: calc(13px * var(--font-scale));
+    font-weight: 700;
+    color: var(--text);
+    margin: 16px 4px 8px;
+  }
+  .settings-group {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .setting-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .setting-item:last-child { border-bottom: none; }
+  .setting-left { display: flex; align-items: center; gap: 12px; }
+  .setting-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(0, 123, 255, 0.12);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .setting-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-sec);
+    font-size: calc(13px * var(--font-scale));
+  }
+
+  /* Toggle Switch */
+  .switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #cbd5e1;
+    border-radius: 26px;
+    transition: 0.25s;
+    cursor: pointer;
+  }
+  .slider:before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.25s;
+  }
+  input:checked + .slider { background: var(--primary); }
+  input:checked + .slider:before { transform: translateX(20px); }
+
+  /* Profile Overlay / Screen (Matching 2nd panel of screenshot) */
+  .full-screen-view {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-wave);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .profile-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 16px 18px;
+    text-align: center;
+  }
+  .profile-avatar-wrap {
+    position: relative;
+    width: 104px;
+    height: 104px;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+  .profile-avatar-lg {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    background: var(--primary-grad);
+    color: #fff;
+    font-size: 40px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(0, 102, 255, 0.28);
+    overflow: hidden;
+  }
+  .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+  .cam-btn-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  }
+  .profile-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: calc(21px * var(--font-scale));
+    font-weight: 700;
+  }
+  .verified-badge { color: #0084ff; display: flex; align-items: center; }
+  .profile-bio {
+    font-size: calc(13px * var(--font-scale));
+    color: var(--text-sec);
+    margin-top: 4px;
+  }
+  .logout-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 16px;
+    border: none;
+    background: var(--primary-grad);
+    color: #fff;
+    font-size: calc(15px * var(--font-scale));
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 102, 255, 0.28);
+  }
+
+  /* Active Chat Screen (Matching 1st panel of screenshot) */
+  .chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  .chat-user-meta { display: flex; align-items: center; gap: 10px; }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bubble-row { display: flex; flex-direction: column; max-width: 78%; }
+  .bubble-row.me { align-self: flex-end; align-items: flex-end; }
+  .bubble-row.other { align-self: flex-start; align-items: flex-start; }
+  .bubble {
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: calc(14.5px * var(--font-scale));
+    line-height: 1.4;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    word-wrap: break-word;
+  }
+  .bubble-row.me .bubble {
+    background: var(--bubble-me);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .bubble-row.other .bubble {
+    background: var(--bubble-other);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+  .bubble-meta {
+    font-size: 10px;
+    opacity: 0.78;
+    margin-top: 4px;
+    text-align: right;
+  }
+  .voice-wave {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 170px;
+  }
+  .chat-composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--card-solid);
+    border-top: 1px solid var(--border);
+  }
+  .composer-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: rgba(0, 123, 255, 0.08);
+    border-radius: 24px;
+    padding: 6px 12px;
+    gap: 8px;
+  }
+  .composer-box input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    outline: none;
+    font-size: calc(14px * var(--font-scale));
+  }
+  .mic-send-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: var(--primary-grad);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3);
+  }
+
+  /* Bottom Floating Pill Navigation (Matching 4th panel) */
+  .bottom-nav-wrap {
+    position: fixed;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    z-index: 15;
+  }
+  .bottom-nav {
+    background: var(--card-solid);
+    border-radius: 26px;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 6px;
+    box-shadow: 0 8px 28px rgba(0, 82, 204, 0.16);
+    border: 1px solid var(--border);
+  }
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: var(--text-sec);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    padding: 2px 0;
+  }
+  .nav-btn.active { color: var(--primary); }
+  .nav-btn.active::after {
+    content: "";
+    width: 24px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--primary);
+    margin-top: 2px;
+  }
+
+  /* Modal Dialog (for Language, Edit Profile, New Chat) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-card {
+    background: var(--card-solid);
+    color: var(--text);
+    width: 100%;
+    max-width: 340px;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+  }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+  .modal-option {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .modal-option.selected {
+    border-color: var(--primary);
+    background: rgba(0, 123, 255, 0.1);
+    color: var(--primary);
+  }
+  .modal-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(0,123,255,0.05);
+    color: var(--text);
+    margin-bottom: 12px;
+    outline: none;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 82px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(17, 24, 39, 0.9);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    z-index: 80;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Background Waves -->
+  <svg class="wave-top" viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <path fill="#93c5fd" fill-opacity="0.45" d="M0,128L80,138.7C160,149,320,171,480,165.3C640,160,800,128,960,117.3C1120,107,1280,117,1360,122.7L1440,128L1440,0L1360,0C1280,0,1120,0,960,0C800,0,640,0,480,0C320,0,160,0,80,0L0,0Z"></path>
+  </svg>
+  <svg class="wave-bottom" viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <path fill="#3b82f6" fill-opacity="0.32" d="M0,192L60,186.7C120,181,240,171,360,181.3C480,192,600,224,720,218.7C840,213,960,171,1080,154.7C1200,139,1320,149,1380,154.7L1440,160L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z"></path>
+  </svg>
+
+  <!-- Top Header -->
+  <div class="top-bar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="avatar" style="width:36px; height:36px; font-size:15px; cursor:pointer;" id="topMiniAvatar" onclick="openProfileView()">A</div>
+      <div class="top-title" id="headerTitle">HKA Messenger</div>
+    </div>
+    <div class="top-actions">
+      <button class="circle-btn" onclick="toggleSearch()" title="Search">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
+      <button class="circle-btn" onclick="openProfileView()" title="Profile">
+        <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-wrap hidden" id="searchWrap">
+    <input type="text" class="search-input" id="searchInput" data-i18n-placeholder="search_chats" placeholder="Search chats..." oninput="renderChats()">
+  </div>
+
+  <!-- TAB 1: CHATS -->
+  <div class="main-area" id="view-chats">
+    <div id="emptyChatsBox" class="empty-state">
+      <div class="empty-bubble-graphic">
+        <svg viewBox="0 0 64 64">
+          <defs>
+            <linearGradient id="bGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2b95ff"/>
+              <stop offset="100%" stop-color="#005ce6"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#bGrad)" d="M32 10C18.7 10 8 19.2 8 30.5c0 5.4 2.4 10.3 6.4 14L12 53l9.6-4.2c3.2 1.1 6.7 1.7 10.4 1.7 13.3 0 24-9.2 24-20.5S45.3 10 32 10z"/>
+          <circle cx="24" cy="30.5" r="2.8" fill="#fff"/>
+          <circle cx="32" cy="30.5" r="2.8" fill="#fff"/>
+          <circle cx="40" cy="30.5" r="2.8" fill="#fff"/>
+          <path fill="#60a5fa" d="M48 6l12 4-8 9-1.5-5.5L45 12z"/>
+        </svg>
+      </div>
+      <div class="empty-title" data-i18n="no_chats">No Chats Yet</div>
+      <div class="empty-sub" data-i18n="start_conv">Start a new conversation with your friends</div>
+      <button class="primary-pill-btn" onclick="openNewChatModal()">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span data-i18n="new_message">New Message</span>
+      </button>
+    </div>
+    <div id="chatList"></div>
+  </div>
+
+  <!-- TAB 2: PEOPLE -->
+  <div class="main-area hidden" id="view-people">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div class="section-label" style="margin:0;" data-i18n="active_friends">Active Friends</div>
+      <button class="primary-pill-btn" style="padding:8px 16px; font-size:13px;" onclick="openNewChatModal()">+ <span data-i18n="add_friend">Add</span></button>
+    </div>
+    <div id="peopleList"></div>
+  </div>
+
+  <!-- TAB 3: STORIES -->
+  <div class="main-area hidden" id="view-stories">
+    <div class="story-card" onclick="addStory()">
+      <div class="story-ring">
+        <div class="avatar" id="myStoryAvatar" style="width:46px; height:46px;">A</div>
+      </div>
+      <div class="list-info">
+        <div class="list-name" data-i18n="add_story">Add to Your Story</div>
+        <div class="list-sub" data-i18n="share_update">Share a quick status update</div>
+      </div>
+      <div class="circle-btn" style="background:var(--primary); color:#fff;">+</div>
+    </div>
+    <div class="section-label" data-i18n="recent_stories">Recent Stories</div>
+    <div id="storiesList"></div>
+  </div>
+
+  <!-- TAB 4: SETTINGS (Matching 3rd panel of screenshot) -->
+  <div class="main-area hidden" id="view-settings">
+    <div class="list-card" onclick="openProfileView()" style="margin-top:4px;">
+      <div class="avatar" id="settingsAvatar">A<span class="online-dot"></span></div>
+      <div class="list-info">
+        <div class="list-name" id="settingsUserName">Ahmmed</div>
+        <div class="list-sub" style="color:#22c55e; font-weight:600;" data-i18n="online">Online</div>
+      </div>
+      <svg viewBox="0 0 24 24" style="color:var(--text-sec);"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+    </div>
+
+    <div class="section-label" data-i18n="app_settings">App Settings</div>
+    <div class="settings-group">
+      <div class="setting-item">
+        <div class="setting-left">
+          <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg></div>
+          <span data-i18n="dark_mode">Dark Mode</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item" onclick="openLanguageModal()">
+        <div class="setting-left">
+          <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 0 1 5.08 16zm2.95-8H5.08a7.987 7.987 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg></div>
+          <span data-i18n="language">Language</span>
+        </div>
+        <div class="setting-right">
+          <span id="currentLangLabel">English</span>
+          <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        </div>
+      </div>
+
+      <div class="setting-item" onclick="cycleChatTheme()">
+        <div class="setting-left">
+          <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8z"/></svg></div>
+          <span data-i18n="chat_theme">Chat Theme</span>
+        </div>
+        <div class="setting-right">
+          <span id="chatThemeLabel">Blue Theme</span>
+          <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        </div>
+      </div>
+
+      <div class="setting-item" onclick="cycleTextSize()">
+        <div class="setting-left">
+          <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z"/></svg></div>
+          <span data-i18n="text_size">Text Size</span>
+        </div>
+        <div class="setting-right">
+          <span id="textSizeLabel">Md</span>
+          <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label" data-i18n="privacy">Privacy</div>
+    <div class="settings-group">
+      <div class="setting-item" onclick="showToast(t('feature_active'))">
+        <div class="setting-left">
+          <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></div>
+          <span data-i18n="blocked_users">Blocked Users</span>
+        </div>
+        <svg viewBox="0 0 24 24" style="color:var(--text-sec);"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </div>
+      <div class="setting-item" onclick="showToast(t('feature_active'))">
+        <div class="setting-left">
+          <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></div>
+          <span data-i18n="two_step">Two-Step Verification</span>
+        </div>
+        <svg viewBox="0 0 24 24" style="color:var(--text-sec);"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </div>
+      <div class="setting-item" onclick="showToast(t('feature_active'))">
+        <div class="setting-left">
+          <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg></div>
+          <span data-i18n="last_seen">Last Seen & Online</span>
+        </div>
+        <svg viewBox="0 0 24 24" style="color:var(--text-sec);"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </div>
+    </div>
+
+    <div class="section-label" data-i18n="other">Other</div>
+    <div class="settings-group">
+      <div class="setting-item" onclick="showToast('⭐⭐⭐⭐⭐ HKA Messenger')">
+        <div class="setting-left">
+          <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></div>
+          <span data-i18n="rate_app">Rate Our App</span>
+        </div>
+        <svg viewBox="0 0 24 24" style="color:var(--text-sec);"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </div>
+      <div class="setting-item" onclick="showToast('HKA Messenger v1.0')">
+        <div class="setting-left">
+          <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
+          <span data-i18n="about">About</span>
+        </div>
+        <svg viewBox="0 0 24 24" style="color:var(--text-sec);"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE FULL SCREEN (Matching 2nd panel of screenshot) -->
+  <div class="full-screen-view hidden" id="profileView">
+    <div class="top-bar">
+      <button class="circle-btn" onclick="closeProfileView()">
+        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      </button>
+      <div class="top-title" data-i18n="my_profile">Profile</div>
+      <button class="circle-btn" onclick="closeProfileView(); switchTab('settings');">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      </button>
+    </div>
+
+    <div class="profile-hero">
+      <div class="profile-avatar-wrap" onclick="document.getElementById('picInput').click()">
+        <div class="profile-avatar-lg" id="profileBigAvatar">A</div>
+        <div class="cam-btn-badge">
+          <svg viewBox="0 0 24 24" style="width:17px; height:17px;"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        </div>
+      </div>
+      <input type="file" id="picInput" accept="image/*" class="hidden" onchange="handleProfilePicUpload(event)">
+
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button class="circle-btn" style="width:auto; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; color:var(--primary);" onclick="document.getElementById('picInput').click()" data-i18n="change_photo">Change Photo</button>
+        <button class="circle-btn hidden" id="removePicBtn" style="width:auto; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; color:#ef4444;" onclick="removeProfilePic()" data-i18n="remove_photo">Remove</button>
+      </div>
+
+      <div class="profile-name-row" onclick="openEditProfileModal()" style="cursor:pointer;">
+        <span id="profileNameDisplay">Ahmmed</span>
+        <span class="verified-badge">
+          <svg viewBox="0 0 24 24" style="width:19px; height:19px;"><path d="M12 2L14.4 4.2L17.6 3.8L18.8 6.8L21.6 8.4L21 11.6L22.6 14.4L20.4 16.8L20.6 20L17.5 21L15.7 23.6L12.7 22.6L9.7 23.6L7.9 21L4.8 20L5 16.8L2.8 14.4L4.4 11.6L3.8 8.4L6.6 6.8L7.8 3.8L11 4.2L12 2ZM10.5 16.5L17 10L15.6 8.6L10.5 13.7L8.4 11.6L7 13L10.5 16.5Z"/></svg>
+        </span>
+      </div>
+      <div class="profile-bio" id="profileBioDisplay" onclick="openEditProfileModal()" style="cursor:pointer;">Hi, I am using HKA Messenger 💙</div>
+    </div>
+
+    <div style="padding: 0 16px 32px;">
+      <div class="settings-group" style="margin-bottom:14px;">
+        <div class="setting-item" onclick="copyText('HKA255363')">
+          <div class="setting-left">
+            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+            <div>
+              <div style="font-size:11px; color:var(--text-sec);" data-i18n="user_id">User ID</div>
+              <div style="font-weight:700;">HKA255363</div>
+            </div>
+          </div>
+          <svg viewBox="0 0 24 24" style="color:var(--primary);"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+        </div>
+
+        <div class="setting-item" onclick="copyText(state.userEmail)">
+          <div class="setting-left">
+            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
+            <div>
+              <div style="font-size:11px; color:var(--text-sec);" data-i18n="email">Email</div>
+              <div style="font-weight:700;" id="profileEmailDisplay">ahmmed@gmail.com</div>
+            </div>
+          </div>
+          <svg viewBox="0 0 24 24" style="color:var(--primary);"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="setting-item" onclick="openEditProfileModal()">
+          <div class="setting-left">
+            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>
+            <span data-i18n="account_settings">Account Settings</span>
+          </div>
+          <svg viewBox="0 0 24 24" style="color:var(--text-sec);"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        </div>
+        <div class="setting-item" onclick="closeProfileView(); switchTab('settings');">
+          <div class="setting-left">
+            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div>
+            <span data-i18n="privacy_security">Privacy & Security</span>
+          </div>
+          <svg viewBox="0 0 24 24" style="color:var(--text-sec);"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        </div>
+        <div class="setting-item" onclick="openLanguageModal()">
+          <div class="setting-left">
+            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2z"/></svg></div>
+            <span data-i18n="language">Language</span>
+          </div>
+          <div class="setting-right">
+            <span id="profileLangLabel">English</span>
+            <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+          </div>
+        </div>
+        <div class="setting-item" onclick="showToast('HKA Messenger v1.0')">
+          <div class="setting-left">
+            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
+            <span data-i18n="about_hka">About HKA Messenger</span>
+          </div>
+          <svg viewBox="0 0 24 24" style="color:var(--text-sec);"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        </div>
+      </div>
+
+      <button class="logout-btn" onclick="showToast(t('logged_out'))">
+        <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        <span data-i18n="log_out">Log Out</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ACTIVE CHAT SCREEN (Matching 1st panel of screenshot) -->
+  <div class="full-screen-view hidden" id="activeChatView" style="z-index: 40;">
+    <div class="chat-header">
+      <div class="chat-user-meta">
+        <button class="circle-btn" style="width:34px; height:34px;" onclick="closeActiveChat()">
+          <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+        </button>
+        <div class="avatar" style="width:40px; height:40px; font-size:16px;" id="chatHeaderAvatar">A<span class="online-dot"></span></div>
+        <div>
+          <div style="font-weight:700; font-size:16px;" id="chatHeaderName">Ahmmed</div>
+          <div style="font-size:11px; color:#22c55e; font-weight:600;" data-i18n="online">Online</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; color:var(--primary);">
+        <button class="circle-btn" style="width:34px; height:34px; color:var(--primary);" onclick="showToast(t('calling'))">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        </button>
+        <button class="circle-btn" style="width:34px; height:34px; color:var(--primary);" onclick="showToast(t('video_calling'))">
+          <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessagesBox"></div>
+
+    <div class="chat-composer">
+      <div class="composer-box">
+        <span style="cursor:pointer; font-size:18px;" onclick="insertEmoji()">😊</span>
+        <input type="text" id="chatInput" data-i18n-placeholder="type_message" placeholder="Type a message..." oninput="updateSendIcon()" onkeypress="if(event.key==='Enter') handleSendOrVoice()">
+        <span style="cursor:pointer; color:var(--text-sec);" onclick="showToast(t('attach_ready'))">
+          <svg viewBox="0 0 24 24" style="width:19px; height:19px;"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg>
+        </span>
+        <span style="cursor:pointer; color:var(--text-sec);" onclick="showToast(t('camera_ready'))">
+          <svg viewBox="0 0 24 24" style="width:19px; height:19px;"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9z"/></svg>
+        </span>
+      </div>
+      <button class="mic-send-btn" id="micSendBtn" onclick="handleSendOrVoice()">
+        <svg id="micIcon" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 0 0-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08a6.993 6.993 0 0 0 5.91-5.78c.1-.6-.39-1.14-1-1.14z"/></svg>
+        <svg id="sendIcon" class="hidden" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Floating Pill Bar (4 Tabs: Chats, People, Stories, Settings) -->
+  <div class="bottom-nav-wrap">
+    <div class="bottom-nav">
+      <div class="nav-btn active" id="nav-chats" onclick="switchTab('chats')">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span data-i18n="chats">Chats</span>
+      </div>
+      <div class="nav-btn" id="nav-people" onclick="switchTab('people')">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span data-i18n="people">People</span>
+      </div>
+      <div class="nav-btn" id="nav-stories" onclick="switchTab('stories')">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <span data-i18n="stories">Stories</span>
+      </div>
+      <div class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span data-i18n="settings">Settings</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LANGUAGE SELECTOR -->
+  <div class="modal-backdrop hidden" id="langModal" onclick="if(event.target===this) closeModal('langModal')">
+    <div class="modal-card">
+      <div class="modal-title" data-i18n="select_language">Select Language / ভাষা নির্বাচন করুন</div>
+      <div class="modal-option" id="opt-en" onclick="setLanguage('en')">
+        <span>🇺🇸 English</span>
+        <span id="chk-en">✓</span>
+      </div>
+      <div class="modal-option" id="opt-bn" onclick="setLanguage('bn')">
+        <span>🇧🇩 বাংলা (Bangla)</span>
+        <span id="chk-bn">✓</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT PROFILE -->
+  <div class="modal-backdrop hidden" id="editProfileModal" onclick="if(event.target===this) closeModal('editProfileModal')">
+    <div class="modal-card">
+      <div class="modal-title" data-i18n="edit_profile">Edit Profile</div>
+      <input type="text" class="modal-input" id="editNameInput" placeholder="Name">
+      <input type="text" class="modal-input" id="editBioInput" placeholder="Bio">
+      <input type="email" class="modal-input" id="editEmailInput" placeholder="Email">
+      <button class="primary-pill-btn" style="width:100%; justify-content:center;" onclick="saveProfileDetails()" data-i18n="save">Save</button>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW MESSAGE -->
+  <div class="modal-backdrop hidden" id="newChatModal" onclick="if(event.target===this) closeModal('newChatModal')">
+    <div class="modal-card">
+      <div class="modal-title" data-i18n="new_message">New Message</div>
+      <input type="text" class="modal-input" id="newContactInput" data-i18n-placeholder="friend_name" placeholder="Friend's name...">
+      <button class="primary-pill-btn" style="width:100%; justify-content:center;" onclick="createNewChat()" data-i18n="start_chat">Start Chat</button>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+<script>
+  const TRANSLATIONS = {
+    en: {
+      chats: "Chats",
+      people: "People",
+      stories: "Stories",
+      settings: "Settings",
+      no_chats: "No Chats Yet",
+      start_conv: "Start a new conversation with your friends",
+      new_message: "New Message",
+      search_chats: "Search chats...",
+      active_friends: "Active Friends",
+      add_friend: "Add",
+      add_story: "Add to Your Story",
+      share_update: "Share a quick status update",
+      recent_stories: "Recent Stories",
+      online: "Online",
+      app_settings: "App Settings",
+      dark_mode: "Dark Mode",
+      language: "Language",
+      chat_theme: "Chat Theme",
+      text_size: "Text Size",
+      privacy: "Privacy",
+      blocked_users: "Blocked Users",
+      two_step: "Two-Step Verification",
+      last_seen: "Last Seen & Online",
+      other: "Other",
+      rate_app: "Rate Our App",
+      about: "About",
+      my_profile: "Profile",
+      change_photo: "Change Photo",
+      remove_photo: "Remove",
+      user_id: "User ID",
+      email: "Email",
+      account_settings: "Account Settings",
+      privacy_security: "Privacy & Security",
+      about_hka: "About HKA Messenger",
+      log_out: "Log Out",
+      type_message: "Type a message...",
+      select_language: "Select Language",
+      edit_profile: "Edit Profile",
+      save: "Save",
+      friend_name: "Friend's name...",
+      start_chat: "Start Chat",
+      photo_saved: "Profile photo updated!",
+      photo_removed: "Profile photo removed",
+      profile_updated: "Profile updated!",
+      lang_updated: "Language set to English",
+      copied: "Copied to clipboard!",
+      calling: "Starting voice call...",
+      video_calling: "Starting video call...",
+      attach_ready: "Attachment picker ready",
+      camera_ready: "Camera ready",
+      logged_out: "Logged out safely",
+      feature_active: "Privacy setting is active",
+      voice_sent: "Voice message sent (0:06)"
+    },
+    bn: {
+      chats: "চ্যাট",
+      people: "মানুষজন",
+      stories: "স্টোরি",
+      settings: "সেটিংস",
+      no_chats: "এখনও কোনো চ্যাট নেই",
+      start_conv: "আপনার বন্ধুদের সাথে নতুন কথোপকথন শুরু করুন",
+      new_message: "নতুন মেসেজ",
+      search_chats: "চ্যাট খুঁজুন...",
+      active_friends: "সক্রিয় বন্ধুরা",
+      add_friend: "যোগ করুন",
+      add_story: "আপনার স্টোরি যোগ করুন",
+      share_update: "দ্রুত স্ট্যাটাস শেয়ার করুন",
+      recent_stories: "সাম্প্রতিক স্টোরি",
+      online: "অনলাইন",
+      app_settings: "অ্যাপ সেটিংস",
+      dark_mode: "ডার্ক মোড",
+      language: "ভাষা",
+      chat_theme: "চ্যাট থিম",
+      text_size: "লেখার আকার",
+      privacy: "প্রাইভেসি",
+      blocked_users: "ব্লক করা ইউজার",
+      two_step: "টু-স্টেপ ভেরিফিকেশন",
+      last_seen: "লাস্ট সিন ও অনলাইন",
+      other: "অন্যান্য",
+      rate_app: "অ্যাপ রেটিং দিন",
+      about: "অ্যাপ সম্পর্কে",
+      my_profile: "প্রোফাইল",
+      change_photo: "ছবি পরিবর্তন",
+      remove_photo: "মুছুন",
+      user_id: "ইউজার আইডি",
+      email: "ইমেইল",
+      account_settings: "অ্যাকাউন্ট সেটিংস",
+      privacy_security: "প্রাইভেসি ও সিকিউরিটি",
+      about_hka: "HKA মেসেঞ্জার সম্পর্কে",
+      log_out: "লগ আউট",
+      type_message: "মেসেজ লিখুন...",
+      select_language: "ভাষা নির্বাচন করুন",
+      edit_profile: "প্রোফাইল এডিট করুন",
+      save: "সেভ করুন",
+      friend_name: "বন্ধুর নাম লিখুন...",
+      start_chat: "চ্যাট শুরু করুন",
+      photo_saved: "প্রোফাইল ছবি আপডেট হয়েছে!",
+      photo_removed: "প্রোফাইল ছবি মুছে ফেলা হয়েছে",
+      profile_updated: "প্রোফাইল সেভ হয়েছে!",
+      lang_updated: "ভাষা বাংলা করা হয়েছে",
+      copied: "কপি করা হয়েছে!",
+      calling: "ভয়েস কল করা হচ্ছে...",
+      video_calling: "ভিডিও কল করা হচ্ছে...",
+      attach_ready: "ফাইল অ্যাটাচমেন্ট প্রস্তুত",
+      camera_ready: "ক্যামেরা প্রস্তুত",
+      logged_out: "সফলভাবে লগ আউট হয়েছে",
+      feature_active: "প্রাইভেসি সেটিং চালু আছে",
+      voice_sent: "ভয়েস মেসেজ পাঠানো হয়েছে (০:০৬)"
+    }
+  };
+
+  const THEMES = [
+    { id: "blue", en: "Blue Theme", bn: "নীল থিম" },
+    { id: "purple", en: "Purple Theme", bn: "বেগুনি থিম" },
+    { id: "green", en: "Green Theme", bn: "সবুজ থিম" }
+  ];
+
+  const SIZES = [
+    { id: "sm", scale: "0.92", en: "Sm", bn: "ছোট" },
+    { id: "md", scale: "1", en: "Md", bn: "মাঝারি" },
+    { id: "lg", scale: "1.1", en: "Lg", bn: "বড়" }
+  ];
+
+  let state = {
+    lang: localStorage.getItem("hka_lang") || "en",
+    dark: localStorage.getItem("hka_dark") === "true",
+    themeIdx: parseInt(localStorage.getItem("hka_theme_idx") || "0", 10),
+    sizeIdx: parseInt(localStorage.getItem("hka_size_idx") || "1", 10),
+    userName: localStorage.getItem("hka_user_name") || "Ahmmed",
+    userBio: localStorage.getItem("hka_user_bio") || "Hi, I am using HKA Messenger 💙",
+    userEmail: localStorage.getItem("hka_user_email") || "ahmmed@gmail.com",
+    userPic: localStorage.getItem("hka_user_pic") || "",
+    tab: "chats",
+    activeChatId: null,
+    chats: JSON.parse(localStorage.getItem("hka_chats_v2")) || [
+      {
+        id: 101,
+        name: "Ahmmed",
+        messages: [
+          { sender: "other", text: "Hi", time: "6:49 PM" },
+          { sender: "me", text: "Hi", time: "6:49 PM" },
+          { sender: "other", text: "Ki koro?", time: "6:50 PM" },
+          { sender: "me", text: "ভালো আছি 😍", time: "6:50 PM" },
+          { sender: "other", text: "Kemon acho?", time: "6:51 PM" },
+          { sender: "me", text: "অনেক ভালো 😊", time: "6:52 PM" },
+          { sender: "other", type: "voice", duration: "0:06", time: "6:53 PM" }
+        ]
+      }
+    ],
+    stories: JSON.parse(localStorage.getItem("hka_stories")) || [
+      { name: "Ahmmed", text: "Enjoying HKA Messenger! ✨", time: "10m ago" }
+    ]
+  };
+
+  function t(key) {
+    return (TRANSLATIONS[state.lang] && TRANSLATIONS[state.lang][key]) || TRANSLATIONS.en[key] || key;
+  }
+
+  /* Language Engine */
+  function applyLanguage() {
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+      el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
+    });
+
+    const langName = state.lang === "bn" ? "বাংলা" : "English";
+    document.getElementById("currentLangLabel").textContent = langName;
+    document.getElementById("profileLangLabel").textContent = langName;
+
+    document.getElementById("opt-en").classList.toggle("selected", state.lang === "en");
+    document.getElementById("opt-bn").classList.toggle("selected", state.lang === "bn");
+    document.getElementById("chk-en").style.visibility = state.lang === "en" ? "visible" : "hidden";
+    document.getElementById("chk-bn").style.visibility = state.lang === "bn" ? "visible" : "hidden";
+
+    const th = THEMES[state.themeIdx];
+    document.getElementById("chatThemeLabel").textContent = state.lang === "bn" ? th.bn : th.en;
+    const sz = SIZES[state.sizeIdx];
+    document.getElementById("textSizeLabel").textContent = state.lang === "bn" ? sz.bn : sz.en;
+
+    updateHeaderTitle();
+  }
+
+  function openLanguageModal() {
+    document.getElementById("langModal").classList.remove("hidden");
+  }
+
+  function setLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem("hka_lang", lang);
+    applyLanguage();
+    renderChats();
+    renderPeople();
+    renderStories();
+    closeModal("langModal");
+    showToast(t("lang_updated"));
+  }
+
+  /* Profile Picture Upload & Sync across entire UI */
+  function handleProfilePicUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const max = 280;
+        let w = img.width, h = img.height;
+        if (w > h) { if (w > max) { h *= max / w; w = max; } }
+        else { if (h > max) { w *= max / h; h = max; } }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL("image/jpeg", 0.82);
+        state.userPic = compressed;
+        localStorage.setItem("hka_user_pic", compressed);
+        syncProfileUI();
+        showToast(t("photo_saved"));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeProfilePic() {
+    state.userPic = "";
+    localStorage.removeItem("hka_user_pic");
+    syncProfileUI();
+    showToast(t("photo_removed"));
+  }
+
+  function syncProfileUI() {
+    const initial = (state.userName || "A").charAt(0).toUpperCase();
+    document.getElementById("profileNameDisplay").textContent = state.userName;
+    document.getElementById("settingsUserName").textContent = state.userName;
+    document.getElementById("profileBioDisplay").textContent = state.userBio;
+    document.getElementById("profileEmailDisplay").textContent = state.userEmail;
+
+    const topAv = document.getElementById("topMiniAvatar");
+    const bigAv = document.getElementById("profileBigAvatar");
+    const setAv = document.getElementById("settingsAvatar");
+    const stAv = document.getElementById("myStoryAvatar");
+    const rmBtn = document.getElementById("removePicBtn");
+
+    if (state.userPic) {
+      topAv.innerHTML = `<img src="${state.userPic}">`;
+      bigAv.innerHTML = `<img src="${state.userPic}">`;
+      setAv.innerHTML = `<img src="${state.userPic}"><span class="online-dot"></span>`;
+      stAv.innerHTML = `<img src="${state.userPic}">`;
+      rmBtn.classList.remove("hidden");
+    } else {
+      topAv.textContent = initial;
+      bigAv.textContent = initial;
+      setAv.innerHTML = `${initial}<span class="online-dot"></span>`;
+      stAv.textContent = initial;
+      rmBtn.classList.add("hidden");
+    }
+  }
+
+  /* Navigation & Views */
+  function updateHeaderTitle() {
+    const titleEl = document.getElementById("headerTitle");
+    if (state.tab === "chats") titleEl.textContent = "HKA Messenger";
+    else titleEl.textContent = t(state.tab);
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    ["chats", "people", "stories", "settings"].forEach(name => {
+      document.getElementById("view-" + name).classList.toggle("hidden", name !== tab);
+      document.getElementById("nav-" + name).classList.toggle("active", name === tab);
+    });
+    updateHeaderTitle();
+  }
+
+  function openProfileView() {
+    document.getElementById("profileView").classList.remove("hidden");
+  }
+  function closeProfileView() {
+    document.getElementById("profileView").classList.add("hidden");
+  }
+
+  function openEditProfileModal() {
+    document.getElementById("editNameInput").value = state.userName;
+    document.getElementById("editBioInput").value = state.userBio;
+    document.getElementById("editEmailInput").value = state.userEmail;
+    document.getElementById("editProfileModal").classList.remove("hidden");
+  }
+
+  function saveProfileDetails() {
+    const n = document.getElementById("editNameInput").value.trim();
+    const b = document.getElementById("editBioInput").value.trim();
+    const e = document.getElementById("editEmailInput").value.trim();
+    if (n) state.userName = n;
+    if (b) state.userBio = b;
+    if (e) state.userEmail = e;
+    localStorage.setItem("hka_user_name", state.userName);
+    localStorage.setItem("hka_user_bio", state.userBio);
+    localStorage.setItem("hka_user_email", state.userEmail);
+    syncProfileUI();
+    closeModal("editProfileModal");
+    showToast(t("profile_updated"));
+  }
+
+  /* Theme & Text Size */
+  function toggleDarkMode(isDark) {
+    state.dark = isDark;
+    localStorage.setItem("hka_dark", isDark);
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+  }
+
+  function cycleChatTheme() {
+    state.themeIdx = (state.themeIdx + 1) % THEMES.length;
+    localStorage.setItem("hka_theme_idx", state.themeIdx);
+    applyVisualSettings();
+    applyLanguage();
+  }
+
+  function cycleTextSize() {
+    state.sizeIdx = (state.sizeIdx + 1) % SIZES.length;
+    localStorage.setItem("hka_size_idx", state.sizeIdx);
+    applyVisualSettings();
+    applyLanguage();
+  }
+
+  function applyVisualSettings() {
+    document.documentElement.setAttribute("data-theme", state.dark ? "dark" : "light");
+    document.getElementById("darkModeToggle").checked = state.dark;
+    document.documentElement.setAttribute("data-chat-theme", THEMES[state.themeIdx].id);
+    document.documentElement.style.setProperty("--font-scale", SIZES[state.sizeIdx].scale);
+  }
+
+  /* Chats, People & Stories */
+  function toggleSearch() {
+    const sw = document.getElementById("searchWrap");
+    sw.classList.toggle("hidden");
+    if (!sw.classList.contains("hidden")) document.getElementById("searchInput").focus();
+  }
+
+  function renderChats() {
+    const list = document.getElementById("chatList");
+    const emptyBox = document.getElementById("emptyChatsBox");
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const filtered = state.chats.filter(c => c.name.toLowerCase().includes(q));
+
+    list.innerHTML = "";
+    if (state.chats.length === 0) {
+      emptyBox.classList.remove("hidden");
+      return;
+    }
+    emptyBox.classList.add("hidden");
+
+    filtered.forEach(chat => {
+      const last = chat.messages[chat.messages.length - 1];
+      const preview = last ? (last.type === "voice" ? "🎤 Voice message (" + last.duration + ")" : last.text) : t("start_conv");
+      const card = document.createElement("div");
+      card.className = "list-card";
+      card.onclick = () => openActiveChat(chat.id);
+      card.innerHTML = `
+        <div class="avatar">${chat.name.charAt(0).toUpperCase()}<span class="online-dot"></span></div>
+        <div class="list-info">
+          <div class="list-name">${chat.name}</div>
+          <div class="list-sub">${preview}</div>
+        </div>
+        <div class="list-time">${last ? last.time : ""}</div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function renderPeople() {
+    const list = document.getElementById("peopleList");
+    list.innerHTML = "";
+    state.chats.forEach(chat => {
+      const card = document.createElement("div");
+      card.className = "list-card";
+      card.onclick = () => openActiveChat(chat.id);
+      card.innerHTML = `
+        <div class="avatar">${chat.name.charAt(0).toUpperCase()}<span class="online-dot"></span></div>
+        <div class="list-info">
+          <div class="list-name">${chat.name}</div>
+          <div class="list-sub" style="color:#22c55e;">● ${t("online")}</div>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function renderStories() {
+    const list = document.getElementById("storiesList");
+    list.innerHTML = "";
+    state.stories.forEach(st => {
+      const card = document.createElement("div");
+      card.className = "story-card";
+      card.onclick = () => showToast(st.name + ": " + st.text);
+      card.innerHTML = `
+        <div class="story-ring"><div class="avatar" style="width:44px; height:44px;">${st.name.charAt(0).toUpperCase()}</div></div>
+        <div class="list-info">
+          <div class="list-name">${st.name}</div>
+          <div class="list-sub">${st.text}</div>
+        </div>
+        <div class="list-time">${st.time}</div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function addStory() {
+    const txt = prompt(t("share_update"));
+    if (txt && txt.trim()) {
+      state.stories.unshift({ name: state.userName, text: txt.trim(), time: "Just now" });
+      localStorage.setItem("hka_stories", JSON.stringify(state.stories));
+      renderStories();
+    }
+  }
+
+  function openNewChatModal() {
+    document.getElementById("newContactInput").value = "";
+    document.getElementById("newChatModal").classList.remove("hidden");
+  }
+
+  function createNewChat() {
+    const name = document.getElementById("newContactInput").value.trim();
+    if (!name) return;
+    const newChat = { id: Date.now(), name, messages: [] };
+    state.chats.unshift(newChat);
+    saveChats();
+    renderChats();
+    renderPeople();
+    closeModal("newChatModal");
+    openActiveChat(newChat.id);
+  }
+
+  /* Active Chat Window */
+  function openActiveChat(id) {
+    state.activeChatId = id;
+    const chat = state.chats.find(c => c.id === id);
+    if (!chat) return;
+    document.getElementById("chatHeaderName").textContent = chat.name;
+    document.getElementById("chatHeaderAvatar").innerHTML = `${chat.name.charAt(0).toUpperCase()}<span class="online-dot"></span>`;
+    document.getElementById("activeChatView").classList.remove("hidden");
+    renderChatMessages();
+  }
+
+  function closeActiveChat() {
+    state.activeChatId = null;
+    document.getElementById("activeChatView").classList.add("hidden");
+    renderChats();
+  }
+
+  function renderChatMessages() {
+    const box = document.getElementById("chatMessagesBox");
+    const chat = state.chats.find(c => c.id === state.activeChatId);
+    box.innerHTML = "";
+    if (!chat) return;
+
+    chat.messages.forEach(m => {
+      const row = document.createElement("div");
+      row.className = "bubble-row " + m.sender;
+      if (m.type === "voice") {
+        row.innerHTML = `
+          <div class="bubble">
+            <div class="voice-wave">
+              <div style="width:28px; height:28px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center;">▶</div>
+              <div style="flex:1; letter-spacing:1px; color:var(--primary); font-weight:bold;">ı||ı|ı||ı|ı||</div>
+              <span style="font-size:12px;">${m.duration}</span>
+            </div>
+            <div class="bubble-meta">${m.time}</div>
+          </div>
+        `;
+      } else {
+        row.innerHTML = `
+          <div class="bubble">
+            <div>${m.text}</div>
+            <div class="bubble-meta">${m.time} ${m.sender === "me" ? "✓✓" : ""}</div>
+          </div>
+        `;
+      }
+      box.appendChild(row);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function updateSendIcon() {
+    const hasText = document.getElementById("chatInput").value.trim().length > 0;
+    document.getElementById("micIcon").classList.toggle("hidden", hasText);
+    document.getElementById("sendIcon").classList.toggle("hidden", !hasText);
+  }
+
+  function insertEmoji() {
+    const inp = document.getElementById("chatInput");
+    inp.value += "😊";
+    updateSendIcon();
+    inp.focus();
+  }
+
+  function handleSendOrVoice() {
+    const inp = document.getElementById("chatInput");
+    const text = inp.value.trim();
+    const chat = state.chats.find(c => c.id === state.activeChatId);
+    if (!chat) return;
+
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+    if (text) {
+      chat.messages.push({ sender: "me", text, time: timeStr });
+      inp.value = "";
+      updateSendIcon();
+    } else {
+      chat.messages.push({ sender: "me", type: "voice", duration: "0:06", time: timeStr });
+      showToast(t("voice_sent"));
+    }
+    saveChats();
+    renderChatMessages();
+  }
+
+  function saveChats() {
+    localStorage.setItem("hka_chats_v2", JSON.stringify(state.chats));
+  }
+
+  /* Helpers */
+  function closeModal(id) {
+    document.getElementById(id).classList.add("hidden");
+  }
+
+  function copyText(txt) {
+    if (navigator.clipboard) navigator.clipboard.writeText(txt);
+    showToast(t("copied"));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+  }
+
+  /* Initialize App */
+  applyVisualSettings();
+  syncProfileUI();
+  applyLanguage();
+  renderChats();
+  renderPeople();
+  renderStories();
+</script>
+</body>
+</html>
