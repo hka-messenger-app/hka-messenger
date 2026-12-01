@@ -387,10 +387,15 @@ async function reg(){const n=$('#nm').value.trim(),i=$('#id').value.trim(),p=$('
 async function login(){const i=$('#id').value.trim(),p=$('#pw').value;if(!i||!p)return toast('ইমেইল/মোবাইল ও পাসওয়ার্ড দিন');try{await signInWithEmailAndPassword(auth,mail(i),p)}catch(e){err(e)}}
 async function forgot(){const i=$('#id').value.trim();if(!/@/.test(i))return toast('ওপরের ঘরে আপনার ইমেইল লিখুন');try{await sendPasswordResetEmail(auth,i);toast('রিসেট লিংক ইমেইলে পাঠানো হয়েছে')}catch(e){err(e)}}
 
-onAuthStateChanged(auth,u=>{un.forEach(f=>f());un=[];clearInterval(hb);ME=null;CH=[];cur=null;if(!u){scr='auth';render();return}
+let authReady=false;
+onAuthStateChanged(auth,u=>{
+ if(!u){un.forEach(f=>f());un=[];clearInterval(hb);ME=null;CH=[];cur=null;authReady=false;scr='auth';render();return}
+ if(authReady&&ME&&ME.id==u.uid)return;
+ authReady=true;
  un.push(onSnapshot(doc(db,'users',u.uid),s=>{if(!s.exists()){setTimeout(()=>{if(!ME&&auth.currentUser){toast('প্রোফাইল তৈরি হয়নি, আবার লগইন করুন');signOut(auth)}},7000);return}
+  const first=!ME;
   ME={id:u.uid,...s.data()};if(susp(ME)){toast('আপনার অ্যাকাউন্ট '+(ME.suspendedUntil==-1?'স্থায়ীভাবে':new Date(ME.suspendedUntil).toLocaleString(LG=='en'?'en-US':'bn-BD')+' পর্যন্ত')+' বন্ধ');signOut(auth);return}
-  if(scr=='splash'||scr=='auth'){scr='main';tab='chats';render();startAll()}else if(scr=='profile'||(scr=='main'&&tab=='me'))render()},e=>toast('ডেটাবেস অনুমতি সমস্যা')))});
+  if(first){scr='main';tab='chats';render();startAll()}else if(scr=='profile'||(scr=='main'&&tab=='me'))render()},e=>toast('ডেটাবেস অনুমতি সমস্যা')))});
 
 function startAll(){un.push(onSnapshot(query(collection(db,'chats'),where('members','array-contains',ME.id)),s=>{CH=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.lastAt).sort((a,b)=>b.lastAt-a.lastAt);loadP(CH.map(c=>c.members.find(x=>x!=ME.id)));if(scr=='main'&&tab=='chats')render()},()=>{}));
  const beat=()=>{if(ME){updateDoc(doc(db,'users',ME.id),{lastSeen:Date.now()}).catch(()=>{});if(cur)loadP([cur.o])}};beat();hb=setInterval(beat,25000)}
