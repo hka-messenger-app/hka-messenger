@@ -20,9 +20,30 @@
   --ip:rgba(255,255,255,0.88);
   --dg:#e5484d;
   --sh:0 6px 20px rgba(11,55,155,0.08);
+  --t1:#177dff;--t2:#094be6;
+  --glow1:rgba(16,110,255,0.22);--glow2:rgba(11,87,245,0.28);--glow3:rgba(30,150,255,0.25);
+  --glowd1:rgba(25,95,230,0.32);--glowd2:rgba(15,75,200,0.35);
+  --curveTop1:#0746e8;--curveTop2:#187bff;--curveTop3:#0b57f5;
+  --curveBot1:rgba(35,145,255,0.22);--curveBot2:rgba(10,75,240,0.65);--curveBot3:#0639d6;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px)
 }
+:root[data-th=red]{
+  --ac:#d81b2b;--ln:rgba(216,27,43,0.12);--t1:#ff5a5f;--t2:#c81d2c;
+  --glow1:rgba(255,45,60,0.22);--glow2:rgba(216,27,43,0.28);--glow3:rgba(255,90,80,0.25);
+  --glowd1:rgba(230,40,55,0.32);--glowd2:rgba(190,25,40,0.35);
+  --curveTop1:#9e0e1c;--curveTop2:#ff5a5f;--curveTop3:#d81b2b;
+  --curveBot1:rgba(255,90,80,0.22);--curveBot2:rgba(200,20,30,0.65);--curveBot3:#8e0f1a;
+}
+:root[data-th=red][data-t=dark]{--ac:#ff5a6a}
+:root[data-th=pink]{
+  --ac:#e0188a;--ln:rgba(224,24,138,0.12);--t1:#ff6fae;--t2:#d6177e;
+  --glow1:rgba(255,70,170,0.22);--glow2:rgba(224,24,138,0.28);--glow3:rgba(255,120,190,0.25);
+  --glowd1:rgba(230,50,160,0.32);--glowd2:rgba(190,20,120,0.35);
+  --curveTop1:#9e0e63;--curveTop2:#ff6fae;--curveTop3:#d6177e;
+  --curveBot1:rgba(255,120,190,0.22);--curveBot2:rgba(200,20,130,0.65);--curveBot3:#8a0e57;
+}
+:root[data-th=pink][data-t=dark]{--ac:#ff6fc0}
 :root[data-t=dark]{
   --bg:#081021;
   --sf:rgba(20,31,56,0.9);
@@ -39,26 +60,26 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:
   height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;position:relative;overflow:hidden;
   background-color:var(--bg);
   background-image:
-    radial-gradient(ellipse 130% 45% at 20% -5%, rgba(16,110,255,0.22) 0%, transparent 65%),
-    radial-gradient(ellipse 140% 50% at 80% 105%, rgba(11,87,245,0.28) 0%, transparent 65%),
-    radial-gradient(circle at 15% 88%, rgba(30,150,255,0.25) 0%, transparent 50%),
+    radial-gradient(ellipse 130% 45% at 20% -5%, var(--glow1) 0%, transparent 65%),
+    radial-gradient(ellipse 140% 50% at 80% 105%, var(--glow2) 0%, transparent 65%),
+    radial-gradient(circle at 15% 88%, var(--glow3) 0%, transparent 50%),
     linear-gradient(180deg, rgba(215,235,255,0.7) 0%, rgba(242,248,255,0.85) 50%, rgba(205,230,255,0.8) 100%);
 }
 :root[data-t=dark] #app{
   background-image:
-    radial-gradient(ellipse 130% 45% at 20% -5%, rgba(25,95,230,0.32) 0%, transparent 65%),
-    radial-gradient(ellipse 140% 50% at 80% 105%, rgba(15,75,200,0.35) 0%, transparent 65%),
+    radial-gradient(ellipse 130% 45% at 20% -5%, var(--glowd1) 0%, transparent 65%),
+    radial-gradient(ellipse 140% 50% at 80% 105%, var(--glowd2) 0%, transparent 65%),
     linear-gradient(180deg, #0a1428 0%, #0d1930 50%, #091326 100%);
 }
 #app.home-bg::before{
   content:"";position:absolute;top:0;left:0;right:0;height:138px;
-  background:linear-gradient(135deg,#0746e8 0%,#187bff 60%,#0b57f5 100%);
+  background:linear-gradient(135deg,var(--curveTop1) 0%,var(--curveTop2) 60%,var(--curveTop3) 100%);
   border-radius:0 0 32px 32px;z-index:0;pointer-events:none;
-  box-shadow:0 8px 24px rgba(11,87,245,0.25);
+  box-shadow:0 8px 24px var(--glow2);
 }
 #app::after{
   content:"";position:absolute;bottom:-30px;left:-10%;right:-10%;height:190px;
-  background:linear-gradient(165deg,rgba(35,145,255,0.22) 0%,rgba(10,75,240,0.65) 65%,#0639d6 100%);
+  background:linear-gradient(165deg,var(--curveBot1) 0%,var(--curveBot2) 65%,var(--curveBot3) 100%);
   border-radius:55% 45% 0 0 / 35% 45% 0 0;z-index:0;pointer-events:none;
 }
 :root[data-t=dark] #app::after{opacity:0.45}
@@ -89,8 +110,8 @@ input,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px soli
 :root[data-t=dark] .search-box{border-color:rgba(255,255,255,0.08)}
 .search-box input{border:0;background:transparent;box-shadow:none;padding:2px 0;border-radius:0}
 
-.btn{background:linear-gradient(90deg,#1884ff,#0944e8);color:#fff;border:0;border-radius:30px;padding:13px 20px;font:inherit;font-weight:600;width:100%;box-shadow:0 6px 18px rgba(11,87,245,0.28);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn.d{background:linear-gradient(90deg,#1884ff,#0944e8);color:#fff}
+.btn{background:linear-gradient(90deg,var(--t1),var(--t2));color:#fff;border:0;border-radius:30px;padding:13px 20px;font:inherit;font-weight:600;width:100%;box-shadow:0 6px 18px var(--glow2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.d{background:linear-gradient(90deg,var(--t1),var(--t2));color:#fff}
 .btn.o{background:var(--sf);color:var(--tx);border:1px solid var(--ln);box-shadow:var(--sh)}
 .pd{padding:12px 16px;display:grid;gap:10px;position:relative;z-index:1}
 .mu,small{color:var(--mu);font-size:13px}
@@ -117,8 +138,8 @@ input,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px soli
 
 .av{
   width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px;
-  flex:none;position:relative;background:radial-gradient(circle at 30% 25%,#2998ff,#0640d9 75%) !important;
-  box-shadow:0 4px 12px rgba(11,87,245,0.28)
+  flex:none;position:relative;background:radial-gradient(circle at 30% 25%,var(--t1),var(--t2) 75%) !important;
+  box-shadow:0 4px 12px var(--glow2)
 }
 .av.on::after{content:"";position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:#2ee56b;border:2.5px solid #fff}
 .av-wrap{position:relative;display:inline-block}
@@ -144,7 +165,7 @@ input,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px soli
   box-shadow:0 8px 22px rgba(11,87,245,0.38);z-index:3;cursor:pointer
 }
 
-.chip{border:1px solid var(--ln);background:rgba(11,87,245,0.08);color:var(--ac);border-radius:16px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.chip{border:1px solid var(--ln);background:var(--ln);color:var(--ac);border-radius:16px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .seg{display:flex;background:var(--sf);border-radius:30px;padding:4px;box-shadow:var(--sh)}.seg button{flex:1;border:0;background:0;padding:10px;border-radius:26px;font:inherit;font-weight:600;color:var(--tx)}.seg button.on{background:var(--ac);color:#fff}
 .lk{text-align:center;color:var(--ac);font-weight:600;cursor:pointer}.em{text-align:center;color:var(--mu);padding:36px 16px}
 
@@ -154,7 +175,7 @@ input,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px soli
   box-shadow:0 3px 10px rgba(11,45,125,0.07);position:relative
 }
 .m.me{
-  align-self:flex-end;background:linear-gradient(135deg,#177dff,#094be6);color:#fff;
+  align-self:flex-end;background:linear-gradient(135deg,var(--t1),var(--t2));color:#fff;
   border-bottom-right-radius:5px
 }
 .m.th{
@@ -173,7 +194,7 @@ input,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px soli
 }
 :root[data-t=dark] .ib{border-color:rgba(255,255,255,0.08)}
 #inp{resize:none;max-height:110px;line-height:1.4;border:0;background:transparent;box-shadow:none;padding:7px 4px}
-.send{width:42px;height:42px;min-width:42px;border-radius:50%;border:0;background:linear-gradient(135deg,#1a88ff,#0948e8);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(11,87,245,0.3);cursor:pointer}
+.send{width:42px;height:42px;min-width:42px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--t1),var(--t2));color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px var(--glow2);cursor:pointer}
 .ic{border:0;background:0;color:var(--ac);padding:4px;display:grid;place-items:center;cursor:pointer}
 
 .ov{position:fixed;inset:0;background:rgba(6,16,38,0.45);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;z-index:9}
@@ -249,12 +270,17 @@ const mail=v=>/^01\d{9}$/.test(v)?v+'@hka.app':v.toLowerCase();
 const sheet=h=>$('#app').insertAdjacentHTML('beforeend',`<div class="ov" onclick="closeS()"><div class="sh" onclick="event.stopPropagation()">${h}</div></div>`),closeS=()=>document.querySelectorAll('.ov').forEach(x=>x.remove());
 const dk=()=>document.documentElement.dataset.t=='dark';
 try{if(localStorage.getItem('hka_t')=='dark')document.documentElement.dataset.t='dark'}catch(e){}
+let TH='';try{TH=localStorage.getItem('hka_th')||''}catch(e){}
+if(TH)document.documentElement.dataset.th=TH;
+const THN={'':'ব্লু থিম',red:'রেড থিম',pink:'পিংক থিম'};
+function themeSheet(){closeS();sheet(`<b>চ্যাট থিম বেছে নিন</b>${Object.entries(THN).map(([k,n])=>`<button class="btn o" onclick="setTheme('${k}')">${n}${TH==k?' <b>✓</b>':''}</button>`).join('')}`)}
+function setTheme(k){TH=k;try{localStorage.setItem('hka_th',k)}catch(e){}if(k)document.documentElement.dataset.th=k;else delete document.documentElement.dataset.th;closeS();render();toast('থিম পরিবর্তন হয়েছে')}
 
 
 /* ---------- Language (বাংলা / English) ---------- */
 let LG='bn';try{LG=localStorage.getItem('hka_l')=='en'?'en':'bn'}catch(e){}
 document.documentElement.lang=LG;
-const DICT=[["This account already exists", "এই অ্যাকাউন্ট আগে থেকেই আছে"], ["Wrong email/mobile or password", "ইমেইল/মোবাইল বা পাসওয়ার্ড ভুল"], ["Wrong password", "পাসওয়ার্ড ভুল"], ["Account not found", "অ্যাকাউন্ট পাওয়া যায়নি"], ["Password must be at least 6 characters", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষর"], ["Enter a valid email", "সঠিক ইমেইল দিন"], ["No internet connection", "ইন্টারনেট নেই"], ["Too many attempts, try again later", "অনেকবার চেষ্টা হয়েছে, একটু পরে করুন"], ["Together, everywhere.", "সবার সাথে, সব জায়গায়।"], ["Create a new account", "নতুন অ্যাকাউন্ট খুলুন"], ["Welcome back! 💙", "আবার স্বাগতম! 💙"], ["Log in", "লগইন"], ["Sign up", "সাইন আপ"], ["Full name", "পুরো নাম"], ["Email or mobile number (01XXXXXXXXX)", "ইমেইল বা মোবাইল নম্বর (01XXXXXXXXX)"], ["Password", "পাসওয়ার্ড"], ["Confirm password", "পাসওয়ার্ড আবার"], ["Create account", "অ্যাকাউন্ট তৈরি করুন"], ["Forgot password?", "পাসওয়ার্ড ভুলে গেছেন?"], ["Enter your name", "নাম লিখুন"], ["Enter a valid email or mobile number", "সঠিক ইমেইল বা মোবাইল নম্বর দিন"], ["Passwords do not match", "পাসওয়ার্ড দুটি মেলেনি"], ["Enter email/mobile and password", "ইমেইল/মোবাইল ও পাসওয়ার্ড দিন"], ["Enter your email in the field above", "ওপরের ঘরে আপনার ইমেইল লিখুন"], ["Reset link sent to your email", "রিসেট লিংক ইমেইলে পাঠানো হয়েছে"], ["Profile was not created, please log in again", "প্রোফাইল তৈরি হয়নি, আবার লগইন করুন"], ["Database permission problem", "ডেটাবেস অনুমতি সমস্যা"], ["New message", "নতুন মেসেজ"], ["No new notifications", "কোনো নতুন নোটিফিকেশন নেই"], ["User", "ব্যবহারকারী"], ["Chat", "চ্যাট"], ["Add", "যুক্ত করুন"], ["No one found", "কাউকে পাওয়া যায়নি"], ["No friends yet. Search above.", "এখনো কোনো বন্ধু নেই। ওপরে খুঁজুন।"], ["Name or user ID (HKA123456)", "নাম বা ইউজার আইডি (HKA123456)"], ["Friends' stories will appear here", "বন্ধুদের স্টোরি এখানে দেখা যাবে"], ["Audio calls are coming soon", "অডিও কল শীঘ্রই আসছে"], ["Video calls are coming soon", "ভিডিও কল শীঘ্রই আসছে"], ["User not found", "ব্যবহারকারী পাওয়া যায়নি"], ["Send the first message 👋", "প্রথম মেসেজ পাঠান 👋"], ["Blue Theme ›", "ব্লু থিম ›"], ["Blue Theme", "ব্লু থিম"], ["Blue theme is active", "Blue Theme সক্রিয় আছে"], ["Firebase Cloud Sync is on", "Firebase Cloud Sync চালু"], ["Copied", "কপি হয়েছে"], ["Edit profile", "প্রোফাইল এডিট"], ["📷 Change profile photo", "📷 প্রোফাইল ছবি পরিবর্তন"], ["Name", "নাম"], ["Bio", "বায়ো"], ["Save", "সংরক্ষণ"], ["Name cannot be empty", "নাম খালি রাখা যাবে না"], ["Profile updated", "প্রোফাইল আপডেট হয়েছে"], ["Profile photo", "প্রোফাইল ছবি"], ["🖼 Choose from gallery", "🖼 গ্যালারি থেকে বেছে নিন"], ["📷 Take a selfie", "📷 সেলফি তুলুন"], ["🗑 Remove photo", "🗑 ছবি সরিয়ে দিন"], ["Profile photo updated", "প্রোফাইল ছবি আপডেট হয়েছে"], ["Could not read the image", "ছবিটি পড়া যায়নি"], ["Photo removed", "ছবি সরানো হয়েছে"], ["Choose language", "ভাষা বেছে নিন"], ["Language changed", "ভাষা পরিবর্তন হয়েছে"], ["🔐 Admin verification", "🔐 অ্যাডমিন যাচাই"], ["First time: create an admin password (6+ characters)", "প্রথমবার: একটা অ্যাডমিন পাসওয়ার্ড বানান (৬+ অক্ষর)"], ["Admin password", "অ্যাডমিন পাসওয়ার্ড"], ["New password", "নতুন পাসওয়ার্ড"], ["Unlock", "আনলক"], ["Set", "সেট করুন"], ["👆 Fingerprint / Face lock", "👆 ফিঙ্গারপ্রিন্ট / ফেস লক"], ["At least 6 characters", "কমপক্ষে ৬ অক্ষর"], ["Wrong password", "ভুল পাসওয়ার্ড"], ["Fingerprint/Face lock enabled", "ফিঙ্গারপ্রিন্ট/ফেস লক চালু হয়েছে"], ["Could not enable on this phone", "এই ফোনে চালু করা যায়নি"], ["Verification failed, use your password", "যাচাই হয়নি, পাসওয়ার্ড ব্যবহার করুন"], ["⛔ Permanently suspended", "⛔ স্থায়ী বন্ধ"], ["✅ Active", "✅ সক্রিয়"], ["Admin Panel", "অ্যাডমিন প্যানেল"], ["🔒 Lock", "🔒 লক"], ["Total users", "মোট ব্যবহারকারী"], ["Suspended accounts", "বন্ধ অ্যাকাউন্ট"], ["Reports", "রিপোর্ট"], ["Suspend", "বন্ধ"], ["Dismiss", "খারিজ"], ["No reports", "কোনো রিপোর্ট নেই"], ["Users", "ব্যবহারকারীরা"], ["Activate", "সক্রিয়"], ["Temporary suspend", "সাময়িক বন্ধ"], ["How long to suspend?", "কতক্ষণের জন্য বন্ধ করবেন?"], ["1 hour", "১ ঘণ্টা"], ["6 hours", "৬ ঘণ্টা"], ["24 hours", "২৪ ঘণ্টা"], ["7 days", "৭ দিন"], ["Permanent", "স্থায়ী"], ["Account suspended", "অ্যাকাউন্ট বন্ধ করা হয়েছে"], ["Account activated", "অ্যাকাউন্ট সক্রিয় করা হয়েছে"], ["Reason for report", "রিপোর্টের কারণ"], ["Spam", "স্প্যাম"], ["Inappropriate behavior", "অশালীন আচরণ"], ["Fake account", "ভুয়া অ্যাকাউন্ট"], ["Report sent", "রিপোর্ট পাঠানো হয়েছে"], ["🖼 Photo from gallery", "🖼 গ্যালারি থেকে ছবি"], ["📷 Camera", "📷 ক্যামেরা"], ["🎤 Voice message", "🎤 ভয়েস মেসেজ"], ["📷 Photo", "📷 ছবি"], ["Tap to record, tap again to stop (max 1 minute)", "চাপুন, শেষ হলে আবার চাপুন (সর্বোচ্চ ১ মিনিট)"], ["Cancel", "বাতিল"], ["Microphone did not start. Please allow permission", "মাইক্রোফোন চালু হয়নি। অনুমতি দিন"], ["Voice message is too large", "ভয়েস বড় হয়ে গেছে"], ["Chats", "চ্যাট"], ["People", "বন্ধুরা"], ["Stories", "স্টোরি"], ["Settings", "সেটিংস"], ["Search chats...", "চ্যাট খুঁজুন..."], ["No Chats Yet", "এখনো কোনো চ্যাট নেই"], ["Start a new conversation with your friends", "বন্ধুদের সাথে নতুন কথোপকথন শুরু করুন"], ["New Message", "নতুন মেসেজ"], ["Type a message...", "মেসেজ লিখুন..."], ["Online", "অনলাইন"], ["App Settings", "অ্যাপ সেটিংস"], ["Dark Mode", "ডার্ক মোড"], ["Language", "ভাষা"], ["Chat Theme", "চ্যাট থিম"], ["Privacy", "প্রাইভেসি"], ["Account & Profile Edit", "অ্যাকাউন্ট ও প্রোফাইল এডিট"], ["Last Seen & Online", "সর্বশেষ দেখা ও অনলাইন"], ["Other", "অন্যান্য"], ["Share HKA Messenger", "HKA Messenger শেয়ার করুন"], ["About", "সম্পর্কে"], ["Log Out", "লগ আউট"], ["User ID", "ইউজার আইডি"], ["Email / Mobile", "ইমেইল / মোবাইল"], ["Account Settings", "অ্যাকাউন্ট সেটিংস"], ["Privacy & Security", "প্রাইভেসি ও নিরাপত্তা"], ["Notifications", "নোটিফিকেশন"], ["Chat Appearance", "চ্যাটের চেহারা"], ["Data & Storage", "ডেটা ও স্টোরেজ"], ["Help & Support", "সাহায্য ও সহায়তা"], ["About HKA Messenger", "HKA Messenger সম্পর্কে"], ["No Stories Yet", "এখনো কোনো স্টোরি নেই"], ["Last Seen: Everyone", "সর্বশেষ দেখা: সবাই"], ["Friend requests", "বন্ধুর অনুরোধ"], ["Accept", "গ্রহণ"], ["Decline", "বাতিল"], ["Requested", "পাঠানো হয়েছে"], ["Report", "রিপোর্ট করুন"], ["Remove friend", "বন্ধু তালিকা থেকে সরান"], ["Friend request sent", "অনুরোধ পাঠানো হয়েছে"], ["You are now friends", "বন্ধু হয়েছেন"], ["Removed from friends", "বন্ধু তালিকা থেকে সরানো হয়েছে"]],PRE=[["আপনি: ", "You: "], ["সমস্যা: ", "Problem: "], ["সার্চ হয়নি: ", "Search failed: "], ["যুক্ত হয়নি: ", "Could not add: "], ["চ্যাট খোলা যায়নি: ", "Could not open chat: "], ["পাঠানো যায়নি: ", "Could not send: "], ["সংরক্ষণ হয়নি: ", "Could not save: "], ["ছবি সেভ হয়নি: ", "Could not save photo: "], ["হয়নি: ", "Failed: "], ["লোড হয়নি: ", "Could not load: "], ["রিপোর্ট হয়নি: ", "Report failed: "], ["রিপোর্টকারী: ", "Reported by: "]];
+const DICT=[["This account already exists", "এই অ্যাকাউন্ট আগে থেকেই আছে"], ["Wrong email/mobile or password", "ইমেইল/মোবাইল বা পাসওয়ার্ড ভুল"], ["Wrong password", "পাসওয়ার্ড ভুল"], ["Account not found", "অ্যাকাউন্ট পাওয়া যায়নি"], ["Password must be at least 6 characters", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষর"], ["Enter a valid email", "সঠিক ইমেইল দিন"], ["No internet connection", "ইন্টারনেট নেই"], ["Too many attempts, try again later", "অনেকবার চেষ্টা হয়েছে, একটু পরে করুন"], ["Together, everywhere.", "সবার সাথে, সব জায়গায়।"], ["Create a new account", "নতুন অ্যাকাউন্ট খুলুন"], ["Welcome back! 💙", "আবার স্বাগতম! 💙"], ["Log in", "লগইন"], ["Sign up", "সাইন আপ"], ["Full name", "পুরো নাম"], ["Email or mobile number (01XXXXXXXXX)", "ইমেইল বা মোবাইল নম্বর (01XXXXXXXXX)"], ["Password", "পাসওয়ার্ড"], ["Confirm password", "পাসওয়ার্ড আবার"], ["Create account", "অ্যাকাউন্ট তৈরি করুন"], ["Forgot password?", "পাসওয়ার্ড ভুলে গেছেন?"], ["Enter your name", "নাম লিখুন"], ["Enter a valid email or mobile number", "সঠিক ইমেইল বা মোবাইল নম্বর দিন"], ["Passwords do not match", "পাসওয়ার্ড দুটি মেলেনি"], ["Enter email/mobile and password", "ইমেইল/মোবাইল ও পাসওয়ার্ড দিন"], ["Enter your email in the field above", "ওপরের ঘরে আপনার ইমেইল লিখুন"], ["Reset link sent to your email", "রিসেট লিংক ইমেইলে পাঠানো হয়েছে"], ["Profile was not created, please log in again", "প্রোফাইল তৈরি হয়নি, আবার লগইন করুন"], ["Database permission problem", "ডেটাবেস অনুমতি সমস্যা"], ["New message", "নতুন মেসেজ"], ["No new notifications", "কোনো নতুন নোটিফিকেশন নেই"], ["User", "ব্যবহারকারী"], ["Chat", "চ্যাট"], ["Add", "যুক্ত করুন"], ["No one found", "কাউকে পাওয়া যায়নি"], ["No friends yet. Search above.", "এখনো কোনো বন্ধু নেই। ওপরে খুঁজুন।"], ["Name or user ID (HKA123456)", "নাম বা ইউজার আইডি (HKA123456)"], ["Friends' stories will appear here", "বন্ধুদের স্টোরি এখানে দেখা যাবে"], ["Audio calls are coming soon", "অডিও কল শীঘ্রই আসছে"], ["Video calls are coming soon", "ভিডিও কল শীঘ্রই আসছে"], ["User not found", "ব্যবহারকারী পাওয়া যায়নি"], ["Send the first message 👋", "প্রথম মেসেজ পাঠান 👋"], ["Blue Theme ›", "ব্লু থিম ›"], ["Blue Theme", "ব্লু থিম"], ["Blue theme is active", "Blue Theme সক্রিয় আছে"], ["Firebase Cloud Sync is on", "Firebase Cloud Sync চালু"], ["Copied", "কপি হয়েছে"], ["Edit profile", "প্রোফাইল এডিট"], ["📷 Change profile photo", "📷 প্রোফাইল ছবি পরিবর্তন"], ["Name", "নাম"], ["Bio", "বায়ো"], ["Save", "সংরক্ষণ"], ["Name cannot be empty", "নাম খালি রাখা যাবে না"], ["Profile updated", "প্রোফাইল আপডেট হয়েছে"], ["Profile photo", "প্রোফাইল ছবি"], ["🖼 Choose from gallery", "🖼 গ্যালারি থেকে বেছে নিন"], ["📷 Take a selfie", "📷 সেলফি তুলুন"], ["🗑 Remove photo", "🗑 ছবি সরিয়ে দিন"], ["Profile photo updated", "প্রোফাইল ছবি আপডেট হয়েছে"], ["Could not read the image", "ছবিটি পড়া যায়নি"], ["Photo removed", "ছবি সরানো হয়েছে"], ["Choose language", "ভাষা বেছে নিন"], ["Language changed", "ভাষা পরিবর্তন হয়েছে"], ["🔐 Admin verification", "🔐 অ্যাডমিন যাচাই"], ["First time: create an admin password (6+ characters)", "প্রথমবার: একটা অ্যাডমিন পাসওয়ার্ড বানান (৬+ অক্ষর)"], ["Admin password", "অ্যাডমিন পাসওয়ার্ড"], ["New password", "নতুন পাসওয়ার্ড"], ["Unlock", "আনলক"], ["Set", "সেট করুন"], ["👆 Fingerprint / Face lock", "👆 ফিঙ্গারপ্রিন্ট / ফেস লক"], ["At least 6 characters", "কমপক্ষে ৬ অক্ষর"], ["Wrong password", "ভুল পাসওয়ার্ড"], ["Fingerprint/Face lock enabled", "ফিঙ্গারপ্রিন্ট/ফেস লক চালু হয়েছে"], ["Could not enable on this phone", "এই ফোনে চালু করা যায়নি"], ["Verification failed, use your password", "যাচাই হয়নি, পাসওয়ার্ড ব্যবহার করুন"], ["⛔ Permanently suspended", "⛔ স্থায়ী বন্ধ"], ["✅ Active", "✅ সক্রিয়"], ["Admin Panel", "অ্যাডমিন প্যানেল"], ["🔒 Lock", "🔒 লক"], ["Total users", "মোট ব্যবহারকারী"], ["Suspended accounts", "বন্ধ অ্যাকাউন্ট"], ["Reports", "রিপোর্ট"], ["Suspend", "বন্ধ"], ["Dismiss", "খারিজ"], ["No reports", "কোনো রিপোর্ট নেই"], ["Users", "ব্যবহারকারীরা"], ["Activate", "সক্রিয়"], ["Temporary suspend", "সাময়িক বন্ধ"], ["How long to suspend?", "কতক্ষণের জন্য বন্ধ করবেন?"], ["1 hour", "১ ঘণ্টা"], ["6 hours", "৬ ঘণ্টা"], ["24 hours", "২৪ ঘণ্টা"], ["7 days", "৭ দিন"], ["Permanent", "স্থায়ী"], ["Account suspended", "অ্যাকাউন্ট বন্ধ করা হয়েছে"], ["Account activated", "অ্যাকাউন্ট সক্রিয় করা হয়েছে"], ["Reason for report", "রিপোর্টের কারণ"], ["Spam", "স্প্যাম"], ["Inappropriate behavior", "অশালীন আচরণ"], ["Fake account", "ভুয়া অ্যাকাউন্ট"], ["Report sent", "রিপোর্ট পাঠানো হয়েছে"], ["🖼 Photo from gallery", "🖼 গ্যালারি থেকে ছবি"], ["📷 Camera", "📷 ক্যামেরা"], ["🎤 Voice message", "🎤 ভয়েস মেসেজ"], ["📷 Photo", "📷 ছবি"], ["Tap to record, tap again to stop (max 1 minute)", "চাপুন, শেষ হলে আবার চাপুন (সর্বোচ্চ ১ মিনিট)"], ["Cancel", "বাতিল"], ["Microphone did not start. Please allow permission", "মাইক্রোফোন চালু হয়নি। অনুমতি দিন"], ["Voice message is too large", "ভয়েস বড় হয়ে গেছে"], ["Chats", "চ্যাট"], ["People", "বন্ধুরা"], ["Stories", "স্টোরি"], ["Settings", "সেটিংস"], ["Search chats...", "চ্যাট খুঁজুন..."], ["No Chats Yet", "এখনো কোনো চ্যাট নেই"], ["Start a new conversation with your friends", "বন্ধুদের সাথে নতুন কথোপকথন শুরু করুন"], ["New Message", "নতুন মেসেজ"], ["Type a message...", "মেসেজ লিখুন..."], ["Online", "অনলাইন"], ["App Settings", "অ্যাপ সেটিংস"], ["Dark Mode", "ডার্ক মোড"], ["Language", "ভাষা"], ["Chat Theme", "চ্যাট থিম"], ["Privacy", "প্রাইভেসি"], ["Account & Profile Edit", "অ্যাকাউন্ট ও প্রোফাইল এডিট"], ["Last Seen & Online", "সর্বশেষ দেখা ও অনলাইন"], ["Other", "অন্যান্য"], ["Share HKA Messenger", "HKA Messenger শেয়ার করুন"], ["About", "সম্পর্কে"], ["Log Out", "লগ আউট"], ["User ID", "ইউজার আইডি"], ["Email / Mobile", "ইমেইল / মোবাইল"], ["Account Settings", "অ্যাকাউন্ট সেটিংস"], ["Privacy & Security", "প্রাইভেসি ও নিরাপত্তা"], ["Notifications", "নোটিফিকেশন"], ["Chat Appearance", "চ্যাটের চেহারা"], ["Data & Storage", "ডেটা ও স্টোরেজ"], ["Help & Support", "সাহায্য ও সহায়তা"], ["About HKA Messenger", "HKA Messenger সম্পর্কে"], ["No Stories Yet", "এখনো কোনো স্টোরি নেই"], ["Last Seen: Everyone", "সর্বশেষ দেখা: সবাই"], ["Friend requests", "বন্ধুর অনুরোধ"], ["Accept", "গ্রহণ"], ["Decline", "বাতিল"], ["Requested", "পাঠানো হয়েছে"], ["Report", "রিপোর্ট করুন"], ["Remove friend", "বন্ধু তালিকা থেকে সরান"], ["Friend request sent", "অনুরোধ পাঠানো হয়েছে"], ["You are now friends", "বন্ধু হয়েছেন"], ["Removed from friends", "বন্ধু তালিকা থেকে সরানো হয়েছে"], ["Close new account creation", "নতুন অ্যাকাউন্ট খোলা বন্ধ"], ["When on, no one can create a new account", "চালু করলে কেউ নতুন অ্যাকাউন্ট খুলতে পারবে না"], ["New account creation is closed", "নতুন অ্যাকাউন্ট খোলা বন্ধ করা হয়েছে"], ["New account creation is open", "নতুন অ্যাকাউন্ট খোলা চালু করা হয়েছে"], ["New account creation is currently closed", "নতুন অ্যাকাউন্ট খোলা বন্ধ আছে"], ["Red Theme ›", "রেড থিম ›"], ["Red Theme", "রেড থিম"], ["Pink Theme ›", "পিংক থিম ›"], ["Pink Theme", "পিংক থিম"], ["Theme changed", "থিম পরিবর্তন হয়েছে"], ["Choose chat theme", "চ্যাট থিম বেছে নিন"], ["🗑 Delete message", "🗑 মেসেজ মুছে ফেলুন"], ["This message was deleted", "মেসেজটি মুছে ফেলা হয়েছে"]],PRE=[["আপনি: ", "You: "], ["সমস্যা: ", "Problem: "], ["সার্চ হয়নি: ", "Search failed: "], ["যুক্ত হয়নি: ", "Could not add: "], ["চ্যাট খোলা যায়নি: ", "Could not open chat: "], ["পাঠানো যায়নি: ", "Could not send: "], ["সংরক্ষণ হয়নি: ", "Could not save: "], ["ছবি সেভ হয়নি: ", "Could not save photo: "], ["হয়নি: ", "Failed: "], ["লোড হয়নি: ", "Could not load: "], ["রিপোর্ট হয়নি: ", "Report failed: "], ["রিপোর্টকারী: ", "Reported by: "]];
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),toEn={},toBn={};
 DICT.forEach(([e,b])=>{if(!has(toEn,b))toEn[b]=e;if(!has(toBn,e))toBn[e]=b});
 const rp=(s,k,v)=>s.replace(k,()=>v);
@@ -298,6 +324,7 @@ function render(){
 const authV=()=>{const r=mode=='up';return `<div class="pd" style="margin:auto;width:100%;gap:12px"><div style="text-align:center">${logo(84)}<h1 style="margin-top:6px">HKA Messenger</h1><p class="mu">${r?'নতুন অ্যাকাউন্ট খুলুন':'আবার স্বাগতম! 💙'}</p></div><div class="seg"><button class="${r?'':'on'}" onclick="setM('in')">লগইন</button><button class="${r?'on':''}" onclick="setM('up')">সাইন আপ</button></div>${r?'<input id="nm" placeholder="পুরো নাম">':''}<input id="id" placeholder="ইমেইল বা মোবাইল নম্বর (01XXXXXXXXX)"><input id="pw" type="password" placeholder="পাসওয়ার্ড">${r?'<input id="p2" type="password" placeholder="পাসওয়ার্ড আবার">':''}<button class="btn" onclick="${r?'reg()':'login()'}">${r?'অ্যাকাউন্ট তৈরি করুন':'লগইন'}</button>${r?'':'<p class="lk" onclick="forgot()">পাসওয়ার্ড ভুলে গেছেন?</p>'}</div>`};
 const setM=m=>{mode=m;render()};
 async function reg(){const n=$('#nm').value.trim(),i=$('#id').value.trim(),p=$('#pw').value;if(!n)return toast('নাম লিখুন');if(!/^\S+@\S+\.\S+$/.test(i)&&!/^01\d{9}$/.test(i))return toast('সঠিক ইমেইল বা মোবাইল নম্বর দিন');if(p.length<6)return toast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');if(p!=$('#p2').value)return toast('পাসওয়ার্ড দুটি মেলেনি');
+ try{const sd=await getDoc(doc(db,'settings','app'));if(sd.exists()&&sd.data().regClosed)return toast('নতুন অ্যাকাউন্ট খোলা বন্ধ আছে');}catch(e){}
  try{const c=await createUserWithEmailAndPassword(auth,mail(i),p);await setDoc(doc(db,'users',c.user.uid),{name:n,nameLower:n.toLowerCase(),hkaId:'HKA'+Math.floor(1e5+Math.random()*9e5),bio:'Hi, I am using HKA Messenger 💙',friends:[],friendReq:[],friendSent:[],suspendedUntil:0,lastSeen:Date.now(),createdAt:Date.now()})}catch(e){err(e)}}
 async function login(){const i=$('#id').value.trim(),p=$('#pw').value;if(!i||!p)return toast('ইমেইল/মোবাইল ও পাসওয়ার্ড দিন');try{await signInWithEmailAndPassword(auth,mail(i),p)}catch(e){err(e)}}
 async function forgot(){const i=$('#id').value.trim();if(!/@/.test(i))return toast('ওপরের ঘরে আপনার ইমেইল লিখুন');try{await sendPasswordResetEmail(auth,i);toast('রিসেট লিংক ইমেইলে পাঠানো হয়েছে')}catch(e){err(e)}}
@@ -477,7 +504,9 @@ async function openChat(o){await loadP([o]);const p=P[o];if(!p)return toast('ব
 function back(){cu.forEach(f=>f());cu=[];cur=null;scr='main';render()}
 function readNow(){if(!cur)return;const l=msgs[msgs.length-1];if(l&&l.from!=ME.id&&((cur.meta.reads||{})[ME.id]||0)<l.at)setDoc(doc(db,'chats',cur.cid),{members:[ME.id,cur.o],reads:{[ME.id]:Date.now()}},{merge:true}).catch(()=>{})}
 function head(){const h=$('#hd');if(h&&cur){const p=P[cur.o]||cur.p;h.innerHTML=`<b style="font-size:16px">${E(p.name)}</b><br><small style="color:${online(p)?'#16a34a':'var(--mu)'}">${online(p)?'Online':'Last seen '+T(p.lastSeen)}</small>`}}
-function drawM(){const m=$('#msgs');if(!m||!cur)return;const rd=(cur.meta.reads||{})[cur.o]||0,nb=m.scrollHeight-m.scrollTop-m.clientHeight<90||!m.children.length;m.innerHTML=msgs.map(x=>{const me=x.from==ME.id,s=rd>=x.at;return `<div class="m ${me?'me':'th'}">${x.img?`<img src="${x.img}" style="max-width:100%;border-radius:12px;display:block" onclick="zoom(this.src)">`:x.voice?`<audio controls src="${x.voice}" style="max-width:230px;height:38px"></audio>`:E(x.text)}<small>${T(x.at)}${me?` <b class="${s?'k2':''}">${s?'✓✓':'✓'}</b>`:''}</small></div>`}).join('')||'<p class="em">প্রথম মেসেজ পাঠান 👋</p>';if(nb)m.scrollTop=m.scrollHeight;head()}
+function drawM(){const m=$('#msgs');if(!m||!cur)return;const rd=(cur.meta.reads||{})[cur.o]||0,nb=m.scrollHeight-m.scrollTop-m.clientHeight<90||!m.children.length;m.innerHTML=msgs.map(x=>{const me=x.from==ME.id,s=rd>=x.at;return `<div class="m ${me?'me':'th'}" ${me?`oncontextmenu="msgMenu(event,'${x.id}')"`:''}>${x.del?'<i style="opacity:.6">মেসেজটি মুছে ফেলা হয়েছে</i>':x.img?`<img src="${x.img}" style="max-width:100%;border-radius:12px;display:block" onclick="zoom(this.src)">`:x.voice?`<audio controls src="${x.voice}" style="max-width:230px;height:38px"></audio>`:E(x.text)}<small>${T(x.at)}${me?` <b class="${s?'k2':''}">${s?'✓✓':'✓'}</b>`:''}</small></div>`}).join('')||'<p class="em">প্রথম মেসেজ পাঠান 👋</p>';if(nb)m.scrollTop=m.scrollHeight;head()}
+function msgMenu(e,id){e.preventDefault();sheet(`<button class="btn o" style="color:var(--dg)" onclick="delMsg('${id}')">🗑 মেসেজ মুছে ফেলুন</button><button class="btn o" onclick="closeS()">বাতিল</button>`)}
+async function delMsg(id){closeS();try{await updateDoc(doc(db,'chats',cur.cid,'messages',id),{del:true,text:'',img:'',voice:''})}catch(e){toast('হয়নি: '+(e.code||''))}}
 async function put(x,last){const c=cur.cid;await setDoc(doc(db,'chats',c),{members:[ME.id,cur.o],names:{[ME.id]:ME.name,[cur.o]:cur.p.name},last,lastAt:Date.now(),lastBy:ME.id},{merge:true});await addDoc(collection(db,'chats',c,'messages'),{from:ME.id,at:Date.now(),text:'',...x})}
 async function send(){const i=$('#inp'),t=i.value.trim();if(!t||!cur)return;i.value='';i.style.height='auto';try{await put({text:t},t.slice(0,80))}catch(e){toast('পাঠানো যায়নি: '+(e.code||''));i.value=t}}
 
@@ -502,7 +531,7 @@ const meV=()=>`
   <div class="card-grp">
     <div class="item" onclick="dark()"><span class="ico-c">${IC.moon}</span><div class="f"><b>Dark Mode</b></div><i class="sw ${dk()?'on':''}"></i></div>
     <div class="item" onclick="langSheet()"><span class="ico-c">${IC.globe}</span><div class="f"><b>Language</b></div><span class="mu">${LG=='en'?'English':'বাংলা'} ›</span></div>
-    <div class="item" onclick="toast('Blue Theme সক্রিয় আছে')"><span class="ico-c">${IC.pal}</span><div class="f"><b>Chat Theme</b></div><span class="mu">Blue Theme ›</span></div>
+    <div class="item" onclick="themeSheet()"><span class="ico-c">${IC.pal}</span><div class="f"><b>Chat Theme</b></div><span class="mu">${THN[TH]} ›</span></div>
   </div>
 
   <div class="sec-lbl">Privacy</div>
@@ -579,16 +608,17 @@ async function rmPhoto(){closeS();try{await updateDoc(doc(db,'users',ME.id),{pho
 
 const ADM='humaunkobir897@gmail.com',isAdm=()=>!!auth.currentUser&&auth.currentUser.email==ADM,contact=()=>{const e=(auth.currentUser&&auth.currentUser.email)||'';return e.replace('@hka.app','')};
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-let AO=0,AU=[],AR=[],MR=null,MS=null,CHK=[],RT=0,RI=0;
+let AO=0,AU=[],AR=[],AS={},MR=null,MS=null,CHK=[],RT=0,RI=0;
 function adm(){if(!isAdm())return;if(AO)return openAd();const h=localStorage.getItem('hka_ah')||'';sheet(`<b>🔐 অ্যাডমিন যাচাই</b>${h?'':'<small>প্রথমবার: একটা অ্যাডমিন পাসওয়ার্ড বানান (৬+ অক্ষর)</small>'}<input id="ap" type="password" placeholder="${h?'অ্যাডমিন পাসওয়ার্ড':'নতুন পাসওয়ার্ড'}"><button class="btn" onclick="adPw()">${h?'আনলক':'সেট করুন'}</button>${localStorage.getItem('hka_cred')?'<button class="btn o" onclick="bioGo()">👆 ফিঙ্গারপ্রিন্ট / ফেস লক</button>':''}`)}
 async function adPw(){const v=$('#ap').value,h=localStorage.getItem('hka_ah')||'';if(!h){if(v.length<6)return toast('কমপক্ষে ৬ অক্ষর');localStorage.setItem('hka_ah',await sha(v));return openAd()}if(await sha(v)!=h)return toast('ভুল পাসওয়ার্ড');openAd()}
 async function bioReg(){try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'HKA Messenger'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'admin',displayName:'Admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});localStorage.setItem('hka_cred',btoa(String.fromCharCode(...new Uint8Array(c.rawId))));toast('ফিঙ্গারপ্রিন্ট/ফেস লক চালু হয়েছে');render()}catch(e){toast('এই ফোনে চালু করা যায়নি')}}
 async function bioGo(){try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:Uint8Array.from(atob(localStorage.getItem('hka_cred')),c=>c.charCodeAt(0))}],userVerification:'required',timeout:60000}});openAd()}catch(e){toast('যাচাই হয়নি, পাসওয়ার্ড ব্যবহার করুন')}}
 function openAd(){AO=1;closeS();scr='admin';render();loadAd()}
 function lockAd(){AO=0;scr='main';tab='me';render()}
-async function loadAd(){try{AU=(await getDocs(query(collection(db,'users'),limit(200)))).docs.map(d=>({id:d.id,...d.data()}));AR=(await getDocs(query(collection(db,'reports'),orderBy('at','desc'),limit(50)))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){toast('লোড হয়নি: '+(e.code||''))}if(scr=='admin')render()}
+async function loadAd(){try{AU=(await getDocs(query(collection(db,'users'),limit(200)))).docs.map(d=>({id:d.id,...d.data()}));AR=(await getDocs(query(collection(db,'reports'),orderBy('at','desc'),limit(50)))).docs.map(d=>({id:d.id,...d.data()}));const sd=await getDoc(doc(db,'settings','app'));AS=sd.exists()?sd.data():{}}catch(e){toast('লোড হয়নি: '+(e.code||''))}if(scr=='admin')render()}
 const stT=u=>u.suspendedUntil===-1?'⛔ স্থায়ী বন্ধ':u.suspendedUntil>Date.now()?'⛔ '+new Date(u.suspendedUntil).toLocaleString(LG=='en'?'en-US':'bn-BD')+' পর্যন্ত বন্ধ':'✅ সক্রিয়';
-const admV=()=>`<div class="bar"><button class="ic" onclick="lockAd()">${IC.back}</button><h1>অ্যাডমিন প্যানেল</h1><button class="chip" onclick="lockAd()">🔒 লক</button></div><div class="bd"><div class="pd" style="grid-template-columns:1fr 1fr"><div class="row" style="margin:0;display:block;text-align:center"><b style="font-size:24px;color:var(--ac)">${AU.length}</b><br>মোট ব্যবহারকারী</div><div class="row" style="margin:0;display:block;text-align:center"><b style="font-size:24px;color:var(--ac)">${AU.filter(susp).length}</b><br>বন্ধ অ্যাকাউন্ট</div></div><div class="row" onclick="bioReg()"><div class="f">👆 ফিঙ্গারপ্রিন্ট / ফেস লক ${localStorage.getItem('hka_cred')?'(চালু ✓)':'চালু করুন'}</div></div><p class="pd"><b>রিপোর্ট</b></p>${AR.filter(r=>r.status!='done').map(r=>`<div class="row"><div class="f"><b>${E(r.targetName)}</b><p class="mu">${E(r.why)} · রিপোর্টকারী: ${E(r.byName)}</p></div><button class="chip" onclick="askS('${r.target}','${r.id}')">বন্ধ</button><button class="chip" onclick="doneR('${r.id}')">খারিজ</button></div>`).join('')||'<p class="em">কোনো রিপোর্ট নেই</p>'}<p class="pd"><b>ব্যবহারকারীরা</b></p>${AU.map(u=>`<div class="row"><div class="f"><b>${E(u.name)}</b><p class="mu">${E(u.hkaId)} · ${stT(u)}</p></div>${u.id==ME.id?'':susp(u)?`<button class="chip" onclick="setS('${u.id}',0)">সক্রিয়</button>`:`<button class="chip" onclick="askS('${u.id}')">সাময়িক বন্ধ</button>`}</div>`).join('')}</div>`;
+async function toggleReg(){const v=!AS.regClosed;try{await setDoc(doc(db,'settings','app'),{regClosed:v},{merge:true});AS={...AS,regClosed:v};toast(v?'নতুন অ্যাকাউন্ট খোলা বন্ধ করা হয়েছে':'নতুন অ্যাকাউন্ট খোলা চালু করা হয়েছে');render()}catch(e){toast('হয়নি: '+(e.code||''))}}
+const admV=()=>`<div class="bar"><button class="ic" onclick="lockAd()">${IC.back}</button><h1>অ্যাডমিন প্যানেল</h1><button class="chip" onclick="lockAd()">🔒 লক</button></div><div class="bd"><div class="pd" style="grid-template-columns:1fr 1fr"><div class="row" style="margin:0;display:block;text-align:center"><b style="font-size:24px;color:var(--ac)">${AU.length}</b><br>মোট ব্যবহারকারী</div><div class="row" style="margin:0;display:block;text-align:center"><b style="font-size:24px;color:var(--ac)">${AU.filter(susp).length}</b><br>বন্ধ অ্যাকাউন্ট</div></div><div class="row" onclick="bioReg()"><div class="f">👆 ফিঙ্গারপ্রিন্ট / ফেস লক ${localStorage.getItem('hka_cred')?'(চালু ✓)':'চালু করুন'}</div></div><div class="row" onclick="toggleReg()"><div class="f"><b>নতুন অ্যাকাউন্ট খোলা বন্ধ</b><p class="mu">চালু করলে কেউ নতুন অ্যাকাউন্ট খুলতে পারবে না</p></div><i class="sw ${AS.regClosed?'on':''}"></i></div><p class="pd"><b>রিপোর্ট</b></p>${AR.filter(r=>r.status!='done').map(r=>`<div class="row"><div class="f"><b>${E(r.targetName)}</b><p class="mu">${E(r.why)} · রিপোর্টকারী: ${E(r.byName)}</p></div><button class="chip" onclick="askS('${r.target}','${r.id}')">বন্ধ</button><button class="chip" onclick="doneR('${r.id}')">খারিজ</button></div>`).join('')||'<p class="em">কোনো রিপোর্ট নেই</p>'}<p class="pd"><b>ব্যবহারকারীরা</b></p>${AU.map(u=>`<div class="row"><div class="f"><b>${E(u.name)}</b><p class="mu">${E(u.hkaId)} · ${stT(u)}</p></div>${u.id==ME.id?'':susp(u)?`<button class="chip" onclick="setS('${u.id}',0)">সক্রিয়</button>`:`<button class="chip" onclick="askS('${u.id}')">সাময়িক বন্ধ</button>`}</div>`).join('')}</div>`;
 function askS(u,r){sheet(`<b>কতক্ষণের জন্য বন্ধ করবেন?</b>${[['১ ঘণ্টা',36e5],['৬ ঘণ্টা',216e5],['২৪ ঘণ্টা',864e5],['৭ দিন',6048e5],['স্থায়ী',-1]].map(d=>`<button class="btn o" onclick="setS('${u}',${d[1]},'${r||''}')">${d[0]}</button>`).join('')}`)}
 async function setS(u,ms,r){closeS();try{await updateDoc(doc(db,'users',u),{suspendedUntil:ms==-1?-1:ms?Date.now()+ms:0});if(r)await updateDoc(doc(db,'reports',r),{status:'done'});toast(ms?'অ্যাকাউন্ট বন্ধ করা হয়েছে':'অ্যাকাউন্ট সক্রিয় করা হয়েছে')}catch(e){toast('হয়নি: '+(e.code||''))}loadAd()}
 async function doneR(r){try{await updateDoc(doc(db,'reports',r),{status:'done'})}catch(e){}loadAd()}
@@ -604,7 +634,7 @@ async function recGo(){if(!MR){try{MS=await navigator.mediaDevices.getUserMedia(
 function recCancel(){clearInterval(RI);if(MR){MR.onstop=null;try{MR.stop()}catch(e){}if(MS)MS.getTracks().forEach(t=>t.stop());MR=null}closeS()}
 function fitVV(){const v=window.visualViewport;if(!v)return;$('#app').style.height=v.height+'px';scrollTo(0,0);const m=$('#msgs');if(m&&scr=='chat')m.scrollTop=m.scrollHeight}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitVV);visualViewport.addEventListener('scroll',fitVV)}
-Object.assign(window,{$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,rpt,chatMenu,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang});
+Object.assign(window,{$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,toggleReg,rpt,chatMenu,msgMenu,delMsg,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang,themeSheet,setTheme});
 render();
 </script>
 </body>
