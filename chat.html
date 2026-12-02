@@ -395,7 +395,7 @@ onAuthStateChanged(auth,u=>{
  un.push(onSnapshot(doc(db,'users',u.uid),s=>{if(!s.exists()){setTimeout(()=>{if(!ME&&auth.currentUser){toast('প্রোফাইল তৈরি হয়নি, আবার লগইন করুন');signOut(auth)}},7000);return}
   const first=!ME;
   ME={id:u.uid,...s.data()};if(susp(ME)){toast('আপনার অ্যাকাউন্ট '+(ME.suspendedUntil==-1?'স্থায়ীভাবে':new Date(ME.suspendedUntil).toLocaleString(LG=='en'?'en-US':'bn-BD')+' পর্যন্ত')+' বন্ধ');signOut(auth);return}
-  if(first){scr='main';tab='chats';render();startAll()}else if(scr=='profile'||(scr=='main'&&tab=='me'))render()},e=>toast('ডেটাবেস অনুমতি সমস্যা')))});
+  if(first){scr='main';tab='chats';render();startAll()}else if((scr=='profile'||(scr=='main'&&tab=='me'))&&!$('.ov'))render()},e=>toast('ডেটাবেস অনুমতি সমস্যা')))});
 
 function startAll(){un.push(onSnapshot(query(collection(db,'chats'),where('members','array-contains',ME.id)),s=>{CH=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.lastAt).sort((a,b)=>b.lastAt-a.lastAt);loadP(CH.map(c=>c.members.find(x=>x!=ME.id)));if(scr=='main'&&tab=='chats')render()},()=>{}));
  const beat=()=>{if(ME){updateDoc(doc(db,'users',ME.id),{lastSeen:Date.now()}).catch(()=>{});if(cur)loadP([cur.o])}};beat();hb=setInterval(beat,25000)}
