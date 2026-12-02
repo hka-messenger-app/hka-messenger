@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HKA কোডিং মাস্টার - HTML শিখুন</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            background-color: #11111b;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-bottom: 1px solid #313244;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand h1 {
+            font-size: 1.25rem;
+            color: #fab387;
+            letter-spacing: 0.5px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge {
+            background-color: #313244;
+            color: #a6e3a1;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .reset-progress-btn {
+            background-color: #45475a;
+            color: #f38ba8;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        select {
+            width: 100%;
+            padding: 8px 12px;
+            background: #313244;
+            color: #fff;
+            border: 1px solid #45475a;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        .lesson-panel {
+            width: 42%;
+            padding: 18px;
+            background-color: #181825;
+            border-right: 1px solid #313244;
+            overflow-y: auto;
+        }
+        .lesson-panel h2 {
+            color: #89b4fa;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        .lesson-panel p {
+            line-height: 1.6;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            color: #bac2de;
+        }
+        .syntax-box {
+            background-color: #11111b;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.88rem;
+            color: #f38ba8;
+            margin-bottom: 14px;
+            border: 1px solid #313244;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+        .task-box {
+            background-color: #313244;
+            padding: 14px;
+            border-radius: 8px;
+            border-left: 4px solid #fab387;
+        }
+        .task-box h3 {
+            color: #fab387;
+            margin-bottom: 6px;
+            font-size: 0.98rem;
+        }
+        .task-box p {
+            margin-bottom: 0;
+            color: #cdd6f4;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 14px;
+            gap: 8px;
+        }
+        .nav-btn {
+            flex: 1;
+            background-color: #313244;
+            color: #cdd6f4;
+            border: 1px solid #45475a;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .feedback {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .feedback.success {
+            background-color: rgba(166, 227, 161, 0.15);
+            color: #a6e3a1;
+            border: 1px solid #a6e3a1;
+            display: block;
+        }
+        .feedback.error {
+            background-color: rgba(243, 139, 168, 0.15);
+            color: #f38ba8;
+            border: 1px solid #f38ba8;
+            display: block;
+        }
+        .workspace {
+            width: 58%;
+            display: flex;
+            flex-direction: column;
+        }
+        .editor-header {
+            background-color: #11111b;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #313244;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .file-label {
+            font-size: 0.9rem;
+            color: #a6adc8;
+            font-family: monospace;
+        }
+        .btn-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        button {
+            border: none;
+            padding: 6px 12px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .run-btn {
+            background-color: #89b4fa;
+            color: #11111b;
+        }
+        .check-btn {
+            background-color: #a6e3a1;
+            color: #11111b;
+        }
+        .sol-btn {
+            background-color: #f9e2af;
+            color: #11111b;
+        }
+        .reset-btn {
+            background-color: #45475a;
+            color: #cdd6f4;
+        }
+        textarea {
+            width: 100%;
+            height: 50%;
+            background-color: #1e1e2e;
+            color: #f8f8f2;
+            border: none;
+            padding: 14px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.98rem;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+        }
+        .output-header {
+            background-color: #313244;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            color: #cdd6f4;
+        }
+        iframe {
+            width: 100%;
+            height: 50%;
+            background-color: #ffffff;
+            border: none;
+        }
+        @media (min-width: 769px) {
+            header {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+            select {
+                width: auto;
+                min-width: 280px;
+            }
+        }
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+            .lesson-panel, .workspace {
+                width: 100%;
+                height: auto;
+            }
+            textarea {
+                height: 200px;
+            }
+            iframe {
+                height: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <div class="brand">
+                <h1>&lt;/&gt; HKA কোডিং মাস্টার</h1>
+            </div>
+            <div class="header-actions">
+                <span class="badge" id="progressBadge">সম্পন্ন: ০/১০</span>
+                <button class="reset-progress-btn" onclick="resetAllProgress()" title="প্রগ্রেস রিসেট">↺</button>
+            </div>
+        </div>
+        <select id="lessonSelect" onchange="loadLesson()">
+            <option value="0">১. হেডিং এবং প্যারাগ্রাফ</option>
+            <option value="1">২. টেক্সট ফরম্যাটিং (Bold ও Italic)</option>
+            <option value="2">৩. বুলেট লিস্ট (ul এবং li)</option>
+            <option value="3">৪. নাম্বার লিস্ট (ol এবং li)</option>
+            <option value="4">৫. ওয়েবসাইট লিংক (Anchor Tag)</option>
+            <option value="5">৬. ছবি যুক্ত করা (Image Tag)</option>
+            <option value="6">৭. টেবিল তৈরি (Table)</option>
+            <option value="7">৮. ইনপুট বক্স ও বাটন</option>
+            <option value="8">৯. ড্রপডাউন মেনু (Select)</option>
+            <option value="9">১০. লাইন ব্রেক ও ডিভাইডার (br ও hr)</option>
+        </select>
+    </header>
+
+    <div class="container">
+        <div class="lesson-panel">
+            <h2 id="lessonTitle"></h2>
+            <p id="lessonDesc"></p>
+            <div class="syntax-box" id="lessonSyntax"></div>
+            
+            <div class="task-box">
+                <h3>আপনার প্র্যাকটিস কাজ:</h3>
+                <p id="lessonTask"></p>
+            </div>
+
+            <div class="feedback" id="feedbackBox"></div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" onclick="changeLesson(-1)">← আগের অধ্যায়</button>
+                <button class="nav-btn" id="nextBtn" onclick="changeLesson(1)">পরবর্তী অধ্যায় →</button>
+            </div>
+        </div>
+
+        <div class="workspace">
+            <div class="editor-header">
+                <span class="file-label">index.html</span>
+                <div class="btn-group">
+                    <button class="run-btn" onclick="runCode()">▶ রান</button>
+                    <button class="check-btn" onclick="checkAnswer()">✓ যাচাই</button>
+                    <button class="sol-btn" onclick="showSolution()">💡 সমাধান</button>
+                    <button class="reset-btn" onclick="resetCode()">↺ রিসেট</button>
+                </div>
+            </div>
+            <textarea id="codeEditor" spellcheck="false" placeholder="এখানে আপনার HTML কোড লিখুন..."></textarea>
+            
+            <div class="output-header">
+                <span>ব্রাউজার আউটপুট (Live Preview)</span>
+            </div>
+            <iframe id="outputFrame"></iframe>
+        </div>
+    </div>
+
+    <script>
+        const htmlLessons = [
+            {
+                title: "অধ্যায় ১: হেডিং এবং প্যারাগ্রাফ",
+                desc: "HTML-এ শিরোনাম লেখার জন্য <h1> থেকে <h6> ট্যাগ এবং সাধারণ অনুচ্ছেদ লেখার জন্য <p> ট্যাগ ব্যবহার করা হয়।",
+                syntax: "<h1>বড় শিরোনাম</h1>
+<p>এটি একটি প্যারাগ্রাফ।</p>",
+                task: "এডিটরে একটি <h1> ট্যাগের ভেতর আপনার নাম লিখুন এবং নিচে একটি <p> ট্যাগে আপনার সম্পর্কে এক লাইন লিখুন।",
+                starterCode: "<!-- নিচে আপনার কোড লিখুন -->
+<h1></h1>
+<p></p>",
+                solutionCode: "<h1>আমি HKA</h1>
+<p>আমি ওয়েব ডেভেলপমেন্ট শিখছি।</p>",
+                validate: (code) => /<h1>.+<\/h1>/i.test(code) && /<p>.+<\/p>/i.test(code),
+                hint: "<h1> এবং <p> উভয় ট্যাগের ভেতরেই কিছু টেক্সট লিখতে হবে।"
+            },
+            {
+                title: "অধ্যায় ২: টেক্সট ফরম্যাটিং",
+                desc: "লেখাকে গাঢ় (Bold) করতে <b> বা <strong> এবং বাঁকা (Italic) করতে <i> বা <em> ট্যাগ ব্যবহার করা হয়।",
+                syntax: "<p>আমি <b>HTML</b> কোডিং <i>ভালোবাসি</i>।</p>",
+                task: "নিচের প্যারাগ্রাফের 'বাংলাদেশ' শব্দটিকে <b> ট্যাগ দিয়ে Bold করুন।",
+                starterCode: "<p>আমার প্রিয় দেশ বাংলাদেশ।</p>",
+                solutionCode: "<p>আমার প্রিয় দেশ <b>বাংলাদেশ</b>।</p>",
+                validate: (code) => /<b>.*বাংলাদেশ.*<\/b>/i.test(code) || /<strong>.*বাংলাদেশ.*<\/strong>/i.test(code),
+                hint: "বাংলাদেশ শব্দটির আগে <b> এবং পরে </b> বসান।"
+            },
+            {
+                title: "অধ্যায় ৩: বুলেট লিস্ট (Unordered List)",
+                desc: "বুলেট পয়েন্ট আকারে তালিকা তৈরি করতে <ul> ট্যাগের ভেতর প্রতিটি আইটেমের জন্য <li> ট্যাগ ব্যবহার করা হয়।",
+                syntax: "<ul>
+  <li>চা</li>
+  <li>কফি</li>
+</ul>",
+                task: "<ul> ট্যাগের ভেতর <li> ব্যবহার করে অন্তত ৩টি ফলের নাম লিখুন।",
+                starterCode: "<h3>আমার পছন্দের ফল:</h3>
+<ul>
+  <li>আম</li>
+  
+</ul>",
+                solutionCode: "<h3>আমার পছন্দের ফল:</h3>
+<ul>
+  <li>আম</li>
+  <li>জাম</li>
+  <li>লিচু</li>
+</ul>",
+                validate: (code) => {
+                    const hasUl = /<ul>[\s\S]*<\/ul>/i.test(code);
+                    const liMatches = code.match(/<li>.+?<\/li>/gi);
+                    return hasUl && liMatches && liMatches.length >= 3;
+                },
+                hint: "<ul> ট্যাগের ভেতর কমপক্ষে ৩টি <li>...</li> ট্যাগ থাকতে হবে।"
+            },
+            {
+                title: "অধ্যায় ৪: নাম্বার লিস্ট (Ordered List)",
+                desc: "ক্রমিক নম্বর (১, ২, ৩...) দিয়ে তালিকা তৈরি করতে <ol> ট্যাগের ভেতর <li> ট্যাগ ব্যবহার করা হয়।",
+                syntax: "<ol>
+  <li>HTML</li>
+  <li>CSS</li>
+</ol>",
+                task: "<ol> ট্যাগের ভেতর <li> দিয়ে ৩টি প্রোগ্রামিং ভাষার নাম লিখুন।",
+                starterCode: "<h3>শেখার তালিকা:</h3>
+<ol>
+  <li>HTML</li>
+</ol>",
+                solutionCode: "<h3>শেখার তালিকা:</h3>
+<ol>
+  <li>HTML</li>
+  <li>CSS</li>
+  <li>JavaScript</li>
+</ol>",
+                validate: (code) => {
+                    const hasOl = /<ol>[\s\S]*<\/ol>/i.test(code);
+                    const liMatches = code.match(/<li>.+?<\/li>/gi);
+                    return hasOl && liMatches && liMatches.length >= 3;
+                },
+                hint: "<ol> ট্যাগের ভেতর কমপক্ষে ৩টি <li>...</li> আইটেম যোগ করুন।"
+            },
+            {
+                title: "অধ্যায় ৫: ওয়েবসাইট লিংক তৈরি",
+                desc: "এক পেজ থেকে অন্য পেজে বা ওয়েবসাইটে যাওয়ার জন্য <a> (Anchor) ট্যাগ এবং href অ্যাট্রিবিউট ব্যবহার করা হয়।",
+                syntax: "<a href="https://google.com">গুগলে যান</a>",
+                task: "<a> ট্যাগ ব্যবহার করে Google (https://google.com) এর একটি লিংক তৈরি করুন।",
+                starterCode: "<a href="">এখানে ক্লিক করুন</a>",
+                solutionCode: "<a href="https://google.com">গুগলে যান</a>",
+                validate: (code) => /<a\s+href=["']https?:\/\/.+["'].*>.+<\/a>/i.test(code),
+                hint: "href="https://google.com" যুক্ত করুন এবং <a> ট্যাগের ভেতর নাম দিন।"
+            },
+            {
+                title: "অধ্যায় ৬: ছবি যুক্ত করা (Image)",
+                desc: "ওয়েবপেজে ছবি দেখানোর জন্য <img> ট্যাগ ব্যবহার করা হয়। এর ভেতর src অ্যাট্রিবিউটে ছবির লিংক দিতে হয়।",
+                syntax: "<img src="https://via.placeholder.com/150" alt="নমুনা ছবি">",
+                task: "<img> ট্যাগ ব্যবহার করে নিচের লিংকটি দিয়ে একটি ছবি দেখান: https://via.placeholder.com/150",
+                starterCode: "<h3>আমার ছবি:</h3>
+<img src="" alt="ছবি">",
+                solutionCode: "<h3>আমার ছবি:</h3>
+<img src="https://via.placeholder.com/150" alt="ছবি">",
+                validate: (code) => /<img[^>]+src=["']https?:\/\/.+["'][^>]*>/i.test(code),
+                hint: "src="https://via.placeholder.com/150" লিখুন।"
+            },
+            {
+                title: "অধ্যায় ৭: টেবিল তৈরি (Table)",
+                desc: "টেবিল তৈরি করতে <table>, সারির (Row) জন্য <tr>, এবং সেলের ডাটার জন্য <td> ট্যাগ ব্যবহার করা হয়।",
+                syntax: "<table border="1">
+  <tr>
+    <td>নাম</td>
+    <td>বয়স</td>
+  </tr>
+</table>",
+                task: "একটি <table> তৈরি করুন যাতে অন্তত একটি <tr> এবং দুটি <td> থাকে।",
+                starterCode: "<table border="1">
+  <tr>
+    <td></td>
+  </tr>
+</table>",
+                solutionCode: "<table border="1">
+  <tr>
+    <td>রহিম</td>
+    <td>২০</td>
+  </tr>
+</table>",
+                validate: (code) => {
+                    const hasTable = /<table[\s\S]*<\/table>/i.test(code);
+                    const hasTr = /<tr>[\s\S]*<\/tr>/i.test(code);
+                    const tdMatches = code.match(/<td>.+?<\/td>/gi);
+                    return hasTable && hasTr && tdMatches && tdMatches.length >= 2;
+                },
+                hint: "<tr> ট্যাগের ভেতর কমপক্ষে ২টি <td>...</td> ট্যাগ লিখুন।"
+            },
+            {
+                title: "অধ্যায় ৮: ইনপুট বক্স ও বাটন",
+                desc: "ইউজারের কাছ থেকে তথ্য নেওয়ার জন্য <input> ট্যাগ এবং সাবমিট করার জন্য <button> ট্যাগ ব্যবহার করা হয়।",
+                syntax: "<input type="text" placeholder="নাম লিখুন">
+<button>সাবমিট</button>",
+                task: "একটি টেক্সট <input> বক্স এবং তার পাশে একটি <button> তৈরি করুন।",
+                starterCode: "<h3>লগইন ফর্ম</h3>
+<!-- নিচে input এবং button যোগ করুন -->
+",
+                solutionCode: "<h3>লগইন ফর্ম</h3>
+<input type="text" placeholder="আপনার নাম">
+<button>সাবমিট</button>",
+                validate: (code) => /<input[^>]*>/i.test(code) && /<button.*>.+<\/button>/i.test(code),
+                hint: "<input type="text"> এবং <button>Click</button> দুটি ট্যাগই লিখুন।"
+            },
+            {
+                title: "অধ্যায় ৯: ড্রপডাউন মেনু (Select)",
+                desc: "একাধিক অপশন থেকে একটি বেছে নেওয়ার জন্য <select> ট্যাগের ভেতর <option> ট্যাগ ব্যবহার করা হয়।",
+                syntax: "<select>
+  <option>ঢাকা</option>
+  <option>চট্টগ্রাম</option>
+</select>",
+                task: "<select> ট্যাগের ভেতর <option> ব্যবহার করে অন্তত ২টি শহরের নাম লিখুন।",
+                starterCode: "<label>শহর বেছে নিন:</label>
+<select>
+  <option>ঢাকা</option>
+</select>",
+                solutionCode: "<label>শহর বেছে নিন:</label>
+<select>
+  <option>ঢাকা</option>
+  <option>সিলেট</option>
+</select>",
+                validate: (code) => {
+                    const hasSelect = /<select>[\s\S]*<\/select>/i.test(code);
+                    const optMatches = code.match(/<option.*?>.+?<\/option>/gi);
+                    return hasSelect && optMatches && optMatches.length >= 2;
+                },
+                hint: "<select> ট্যাগের ভেতর কমপক্ষে ২টি <option>...</option> রাখুন।"
+            },
+            {
+                title: "অধ্যায় ১০: লাইন ব্রেক ও ডিভাইডার",
+                desc: "নতুন লাইনে যাওয়ার জন্য <br> এবং একটি অনুভূমিক দাগ (Horizontal Line) টানার জন্য <hr> ট্যাগ ব্যবহার করা হয়।",
+                syntax: "<p>প্রথম লাইন<br>দ্বিতীয় লাইন</p>
+<hr>",
+                task: "দুটি লেখার মাঝে একটি <hr> ট্যাগ এবং একটি <br> ট্যাগ ব্যবহার করুন।",
+                starterCode: "<p>উপরের অংশ নিচের লাইন</p>
+<p>নিচের অংশ</p>",
+                solutionCode: "<p>উপরের অংশ<br>নিচের লাইন</p>
+<hr>
+<p>নিচের অংশ</p>",
+                validate: (code) => /<br\s*\/?>/i.test(code) && /<hr\s*\/?>/i.test(code),
+                hint: "কোডের ভেতর <br> এবং <hr> দুটি ট্যাগই ব্যবহার করুন।"
+            }
+        ];
+
+        let completedLessons = JSON.parse(localStorage.getItem('hkaHtmlCompleted')) || [];
+
+        const titleEl = document.getElementById("lessonTitle");
+        const descEl = document.getElementById("lessonDesc");
+        const syntaxEl = document.getElementById("lessonSyntax");
+        const taskEl = document.getElementById("lessonTask");
+        const editorEl = document.getElementById("codeEditor");
+        const outputFrame = document.getElementById("outputFrame");
+        const feedbackBox = document.getElementById("feedbackBox");
+        const progressBadge = document.getElementById("progressBadge");
+        const lessonSelect = document.getElementById("lessonSelect");
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+
+        function updateProgress() {
+            progressBadge.innerText = `সম্পন্ন: ${completedLessons.length}/${htmlLessons.length}`;
+        }
+
+        function loadLesson() {
+            const index = parseInt(lessonSelect.value);
+            const lesson = htmlLessons[index];
+
+            titleEl.innerText = lesson.title;
+            descEl.innerText = lesson.desc;
+            syntaxEl.innerText = lesson.syntax;
+            taskEl.innerText = lesson.task;
+            editorEl.value = lesson.starterCode;
+            
+            feedbackBox.className = "feedback";
+            feedbackBox.innerText = "";
+
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === htmlLessons.length - 1;
+            
+            runCode();
+        }
+
+        function changeLesson(step) {
+            const newIndex = parseInt(lessonSelect.value) + step;
+            if (newIndex >= 0 && newIndex < htmlLessons.length) {
+                lessonSelect.value = newIndex;
+                loadLesson();
+            }
+        }
+
+        function runCode() {
+            const code = editorEl.value;
+            const iframeDoc = outputFrame.contentDocument || outputFrame.contentWindow.document;
+            iframeDoc.open();
+            iframeDoc.write(code);
+            iframeDoc.close();
+        }
+
+        function showSolution() {
+            const index = parseInt(lessonSelect.value);
+            editorEl.value = htmlLessons[index].solutionCode;
+            runCode();
+        }
+
+        function resetCode() {
+            const index = parseInt(lessonSelect.value);
+            editorEl.value = htmlLessons[index].starterCode;
+            feedbackBox.className = "feedback";
+            runCode();
+        }
+
+        function resetAllProgress() {
+            if (confirm("আপনি কি সব অধ্যায়ের প্রগ্রেস রিসেট করতে চান?")) {
+                completedLessons = [];
+                localStorage.removeItem('hkaHtmlCompleted');
+                updateProgress();
+            }
+        }
+
+        function checkAnswer() {
+            runCode();
+            const index = parseInt(lessonSelect.value);
+            const lesson = htmlLessons[index];
+            const userCode = editorEl.value;
+
+            if (lesson.validate(userCode)) {
+                feedbackBox.className = "feedback success";
+                feedbackBox.innerText = "🎉 অভিনন্দন! আপনার HTML কোডটি সঠিক হয়েছে।";
+                
+                if (!completedLessons.includes(index)) {
+                    completedLessons.push(index);
+                    localStorage.setItem('hkaHtmlCompleted', JSON.stringify(completedLessons));
+                    updateProgress();
+                }
+            } else {
+                feedbackBox.className = "feedback error";
+                feedbackBox.innerText = "❌ কোডটি সম্পূর্ণ হয়নি। টিপস: " + lesson.hint;
+            }
+        }
+
+        window.onload = () => {
+            updateProgress();
+            loadLesson();
+        };
+    </script>
+
+</body>
+</html>
