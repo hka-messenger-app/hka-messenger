@@ -525,7 +525,7 @@ const chatsV=()=>{
     <div class="bar top-blue">
       <div class="av-wrap" onclick="openProf()">${myPic(42)}<span style="position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#2ee56b;border:2px solid #0b57f5"></span></div>
       <h1>HKA Connect</h1>
-      <button class="ibtn" onclick="toast('${unreadTotal?unreadTotal+'টি নতুন মেসেজ আছে':'কোনো নতুন নোটিফিকেশন নেই'}')">${IC.bell}${unreadTotal?`<span class="nbadge">${unreadTotal}</span>`:''}</button>
+      <button class="ibtn" onclick="notifSheet()">${IC.bell}${(unreadTotal+(ME.friendReq||[]).length)?`<span class="nbadge">${unreadTotal+(ME.friendReq||[]).length}</span>`:''}</button>
       <button class="ibtn" onclick="go('me')">${IC.menu}</button>
     </div>
     <div class="search-box">
@@ -899,7 +899,7 @@ const profV=()=>{
   <div class="pf-row" onclick="cp('${E(ME.hkaId)}')"><span class="pi">${IC.phone}</span><span class="pf"><small>User ID</small>${E(ME.hkaId)}</span><span class="pi" style="width:24px">${IC.copy}</span></div>
   <div class="pf-row" onclick="cp('${E(contact())}')"><span class="pi">${IC.mail}</span><span class="pf"><small>Email / Mobile</small>${E(contact())}</span><span class="pi" style="width:24px">${IC.copy}</span></div>
   ${set(IC.shield,'পাসওয়ার্ড পরিবর্তন','pwSheet()')}
-  ${set(IC.bell,'Notifications','closeProf()')}
+  ${set(IC.bell,'Notifications','notifSheet()')}
   ${set(IC.chat,'Chat Appearance','dark()')}
   ${set(IC.db,'Data & Storage',"toast('Firebase Cloud Sync চালু')")}
   ${set(IC.help,'Help & Support','shr()')}
@@ -961,6 +961,13 @@ async function openU(id){
 }
 function closeU(){const e=$('#up');if(e)e.remove()}
 async function upAct(fn,id){try{await window[fn](id)}catch(e){}setTimeout(()=>{if($('#up'))openU(id)},450)}
+async function notifSheet(){
+  closeS();const ids=ME.friendReq||[];await loadP(ids);
+  const un=CH.filter(c=>c.lastBy!=ME.id&&c.lastAt>((c.reads||{})[ME.id]||0));
+  const fr=ids.map(i=>P[i]).filter(Boolean).map(p=>`<div class="row" onclick="openU('${p.id}')">${av(p,42)}<div class="f"><b>${E(p.name)}</b><p class="mu">বন্ধুর অনুরোধ পাঠিয়েছে</p></div><button class="chip" onclick="event.stopPropagation();acceptReq('${p.id}');closeS()">গ্রহণ</button><button class="chip o" onclick="event.stopPropagation();declineReq('${p.id}');closeS()">বাতিল</button></div>`).join('');
+  const ms=un.map(c=>{const o=c.isGroup?null:c.members.find(x=>x!=ME.id);const p=c.isGroup?{id:c.id,name:c.name||'গ্রুপ',photo:c.photo||''}:(P[o]||{id:o,name:(c.names||{})[o]||'ব্যবহারকারী'});return `<div class="row" onclick="closeS();${c.isGroup?`openGroup('${c.id}')`:`openChat('${o}')`}">${av(p,42)}<div class="f"><b>${c.isGroup?'👥 ':''}${E(p.name)}</b><p class="mu">${E(c.last||'')}</p></div><small>${T(c.lastAt)}</small></div>`}).join('');
+  sheet(`<b>🔔 নোটিফিকেশন</b>${(fr||ms)?(fr?'<p class="mu"><b>বন্ধুর অনুরোধ</b></p>'+fr:'')+(ms?'<p class="mu"><b>নতুন মেসেজ</b></p>'+ms:''):'<p class="em">কোনো নতুন নোটিফিকেশন নেই</p>'}<button class="btn o" onclick="closeS()">বন্ধ করুন</button>`);
+}
 function coverSheet(){closeS();sheet(`<b>কভার / ওয়ালপেপার</b><button class="btn o" onclick="closeS();$('#pcv').click()">🖼 গ্যালারি থেকে বেছে নিন</button>${ME.cover?'<button class="btn o" onclick="rmCover()" style="color:var(--dg)">🗑 কভার সরিয়ে দিন</button>':''}<button class="btn o" onclick="closeS()">বাতিল</button>`)}
 function pickCover(e){const f=e.files[0];e.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const M=800,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.72,d=c.toDataURL('image/jpeg',q);while(d.length>600000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}try{await updateDoc(doc(db,'users',ME.id),{cover:d});ME.cover=d;toast('কভার আপডেট হয়েছে');if(scr=='profile')render()}catch(er){toast('কভার সেভ হয়নি: '+(er.code||''))}};im.onerror=()=>toast('ছবিটি পড়া যায়নি');im.src=r.result};r.readAsDataURL(f)}
 async function rmCover(){closeS();try{await updateDoc(doc(db,'users',ME.id),{cover:''});ME.cover='';toast('কভার সরানো হয়েছে');if(scr=='profile')render()}catch(er){toast('হয়নি: '+(er.code||''))}}
@@ -1030,7 +1037,7 @@ window.addEventListener('popstate',()=>{
   if(Date.now()-hkaLast<2200){history.back();return}
   hkaLast=Date.now();toast('বের হতে আবার Back চাপুন');hkaArm();
 });
-Object.assign(window,{openU,closeU,upAct,bioSheet,bioSave,coverSheet,pickCover,rmCover,aboutSheet,ntEdit,ntIn,ntSave,ntDel,ntView,loadNotes,$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,toggleReg,rpt,chatMenu,msgMenu,delMsg,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang,themeSheet,setTheme,pickThemeImg,pwSheet,changePw,fsSheet,setFS,toggleLastSeen,blockedSheet,toggleBlock,toggleMute,toggleStar,starList,toggleReaction,fwdSheet,fwdTo,typing,groupCreateSheet,toggleGSel,pickGroupImg,createGroup,openGroup,groupMenu,groupMembers,removeMember,addMemberSheet,addMember,leaveGroupAsk,leaveGroup,groupEditSheet,saveGroupEdit,pickGroupImg2,chatRowMenu,removeChat});
+Object.assign(window,{notifSheet,openU,closeU,upAct,bioSheet,bioSave,coverSheet,pickCover,rmCover,aboutSheet,ntEdit,ntIn,ntSave,ntDel,ntView,loadNotes,$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,toggleReg,rpt,chatMenu,msgMenu,delMsg,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang,themeSheet,setTheme,pickThemeImg,pwSheet,changePw,fsSheet,setFS,toggleLastSeen,blockedSheet,toggleBlock,toggleMute,toggleStar,starList,toggleReaction,fwdSheet,fwdTo,typing,groupCreateSheet,toggleGSel,pickGroupImg,createGroup,openGroup,groupMenu,groupMembers,removeMember,addMemberSheet,addMember,leaveGroupAsk,leaveGroup,groupEditSheet,saveGroupEdit,pickGroupImg2,chatRowMenu,removeChat});
 render();
 </script>
 </body>
