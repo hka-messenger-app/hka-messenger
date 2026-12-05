@@ -322,11 +322,14 @@ select{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--
 .svh button{background:0;border:0;color:#fff;font-size:22px;padding:6px 10px;cursor:pointer}
 .svm{flex:1;position:relative;display:grid;place-items:center;overflow:hidden}
 .svi{width:100%;height:100%;display:grid;place-items:center;position:relative}
-.svi img{max-width:100%;max-height:100%;object-fit:contain}
+.svi img,.svi video{width:100%;height:100%;object-fit:contain;display:block}
 .svc{position:absolute;left:0;right:0;bottom:0;padding:16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.75));text-align:center;font-size:16px;word-break:break-word}
 .svx{position:absolute;inset:0;display:grid;place-items:center;padding:28px;text-align:center;font-size:26px;font-weight:700;line-height:1.4;word-break:break-word}
 .svz{position:absolute;top:0;bottom:0;z-index:2}.svz.l{left:0;width:32%}.svz.r{right:0;width:68%}
 .svf{padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;background:rgba(255,255,255,.1);cursor:pointer;position:relative;z-index:3}
+.svr{display:flex;justify-content:space-around;font-size:30px;padding:10px 8px 0;position:relative;z-index:3;background:rgba(0,0,0,.35)}
+.svr span{cursor:pointer}
+.svm2{text-align:center;font-size:20px;min-height:28px;padding:2px 10px calc(8px + env(safe-area-inset-bottom,0px));word-break:break-all;position:relative;z-index:3;background:rgba(0,0,0,.35)}
 .stg{display:flex;gap:10px;justify-content:center}
 .stg span{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .pf-out{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 16px 28px;padding:15px;border-radius:32px;border:0;width:calc(100% - 32px);font:inherit;font-size:18px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(90deg,#1f86ff,#0a4de0);box-shadow:0 0 18px rgba(30,120,255,.8)}
@@ -497,7 +500,7 @@ onAuthStateChanged(auth,u=>{
   ME={id:u.uid,...s.data()};if(susp(ME)){toast('আপনার অ্যাকাউন্ট '+(ME.suspendedUntil==-1?'স্থায়ীভাবে':new Date(ME.suspendedUntil).toLocaleString(LG=='en'?'en-US':'bn-BD')+' পর্যন্ত')+' বন্ধ');signOut(auth);return}
   if(first){scr='main';tab='chats';render();startAll()}else if((scr=='profile'||(scr=='main'&&tab=='me'))&&!$('.ov'))render()},e=>toast('ডেটাবেস অনুমতি সমস্যা')))});
 
-function startAll(){un.push(onSnapshot(query(collection(db,'chats'),where('members','array-contains',ME.id)),s=>{CH=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.lastAt).sort((a,b)=>b.lastAt-a.lastAt);NRX=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.nr||c.sv);ntDraw();loadP(CH.map(c=>c.members.find(x=>x!=ME.id)));if(scr=='main'&&tab=='chats')render()},()=>{}));
+function startAll(){un.push(onSnapshot(query(collection(db,'chats'),where('members','array-contains',ME.id)),s=>{CH=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.lastAt).sort((a,b)=>b.lastAt-a.lastAt);NRX=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.nr||c.sv||c.sr);ntDraw();loadP(CH.map(c=>c.members.find(x=>x!=ME.id)));if(scr=='main'&&tab=='chats')render()},()=>{}));
  const beat=()=>{if(ME){updateDoc(doc(db,'users',ME.id),{lastSeen:Date.now()}).catch(()=>{});if(cur)loadP(cur.isGroup?(cur.members||[]).filter(x=>x!=ME.id):[cur.o])}};beat();hb=setInterval(beat,25000);if(isAdm()&&!ME.isAdmin)updateDoc(doc(db,'users',ME.id),{isAdmin:true}).catch(()=>{});clearInterval(ntI);loadNotes();ntI=setInterval(loadNotes,60000)}
 async function loadP(ids){let ch=0;await Promise.all([...new Set(ids)].filter(Boolean).map(async i=>{if(P[i]&&Date.now()-P[i].t<25000)return;try{const s=await getDoc(doc(db,'users',i));if(s.exists()){P[i]={...s.data(),id:i,t:Date.now()};ch=1}}catch(e){}}));if(ch){if(cur)head();else if(scr=='main'&&tab=='chats')render()}}
 
@@ -1012,9 +1015,9 @@ async function notifSheet(){
   const un=CH.filter(c=>c.lastBy!=ME.id&&c.lastAt>((c.reads||{})[ME.id]||0));
   const fr=ids.map(i=>P[i]).filter(Boolean).map(p=>`<div class="row" onclick="openU('${p.id}')">${av(p,42)}<div class="f"><b>${E(p.name)}</b><p class="mu">বন্ধুর অনুরোধ পাঠিয়েছে</p></div><button class="chip" onclick="event.stopPropagation();acceptReq('${p.id}');closeS()">গ্রহণ</button><button class="chip o" onclick="event.stopPropagation();declineReq('${p.id}');closeS()">বাতিল</button></div>`).join('');
   const ms=un.map(c=>{const o=c.isGroup?null:c.members.find(x=>x!=ME.id);const p=c.isGroup?{id:c.id,name:c.name||'গ্রুপ',photo:c.photo||''}:(P[o]||{id:o,name:(c.names||{})[o]||'ব্যবহারকারী'});return `<div class="row" onclick="closeS();${c.isGroup?`openGroup('${c.id}')`:`openChat('${o}')`}">${av(p,42)}<div class="f"><b>${c.isGroup?'👥 ':''}${E(p.name)}</b><p class="mu">${E(c.last||'')}</p></div><small>${T(c.lastAt)}</small></div>`}).join('');
-  const rx=inRx();const rxh=rx.map(x=>`<div class="row" onclick="openU('${x.uid}')">${av(P[x.uid]||{name:x.name},42)}<div class="f"><b>${E(x.name)}</b><p class="mu">আপনার নোটে রিয়াকশন দিয়েছে</p><div style="font-size:22px;word-break:break-all">${x.e.join('')}</div></div></div>`).join('');
+  const rx=inRx();const rxs=stOf(ME).flatMap(it=>stReacts(it).map(x=>`<div class="row" onclick="closeS();stOpen('${ME.id}')">${av(P[x.uid]||{name:x.name},42)}<div class="f"><b>${E(x.name)}</b><p class="mu">আপনার স্টোরিতে রিয়াকশন দিয়েছে</p><div style="font-size:22px;word-break:break-all">${x.e.join('')}</div></div></div>`)).join('');const rxh=rx.map(x=>`<div class="row" onclick="openU('${x.uid}')">${av(P[x.uid]||{name:x.name},42)}<div class="f"><b>${E(x.name)}</b><p class="mu">আপনার নোটে রিয়াকশন দিয়েছে</p><div style="font-size:22px;word-break:break-all">${x.e.join('')}</div></div></div>`).join('');
   try{localStorage.setItem('hka_nrs_'+(ME.noteAt||0),String(rx.reduce((a,x)=>a+x.e.length,0)))}catch(e){}
-  sheet(`<b>🔔 নোটিফিকেশন</b>${(fr||ms||rxh)?(fr?'<p class="mu"><b>বন্ধুর অনুরোধ</b></p>'+fr:'')+(rxh?'<p class="mu"><b>নোটে রিয়াকশন</b></p>'+rxh:'')+(ms?'<p class="mu"><b>নতুন মেসেজ</b></p>'+ms:''):'<p class="em">কোনো নতুন নোটিফিকেশন নেই</p>'}<button class="btn o" onclick="closeS();render()">বন্ধ করুন</button>`);
+  sheet(`<b>🔔 নোটিফিকেশন</b>${(fr||ms||rxh||rxs)?(fr?'<p class="mu"><b>বন্ধুর অনুরোধ</b></p>'+fr:'')+(rxh?'<p class="mu"><b>নোটে রিয়াকশন</b></p>'+rxh:'')+(rxs?'<p class="mu"><b>স্টোরিতে রিয়াকশন</b></p>'+rxs:'')+(ms?'<p class="mu"><b>নতুন মেসেজ</b></p>'+ms:''):'<p class="em">কোনো নতুন নোটিফিকেশন নেই</p>'}<button class="btn o" onclick="closeS();render()">বন্ধ করুন</button>`);
 }
 /* ---------- Stories (24 hours) ---------- */
 const STG=[['#ff512f','#dd2476'],['#1d4350','#a43931'],['#4776e6','#8e54e9'],['#11998e','#38ef7d'],['#f7971e','#ffd200'],['#232526','#414345']];
@@ -1023,6 +1026,15 @@ const stOf=p=>((p&&p.stories)||[]).filter(x=>Date.now()-x.at<864e5);
 const viewedUpto=uid=>{const c=NRX.find(x=>x.id==pairId(uid)),r=c&&c.sv&&c.sv[ME.id];return r&&r.to==uid?(r.upto||0):0};
 const stSeen=p=>{const a=stOf(p);return a.length&&viewedUpto(p.id)>=Math.max(...a.map(x=>x.at))};
 const stViewers=it=>{const out=[];NRX.forEach(c=>Object.entries(c.sv||{}).forEach(([u,r])=>{if(u!=ME.id&&r&&r.to==ME.id&&(r.upto||0)>=it.at)out.push({uid:u,name:(P[u]&&P[u].name)||(c.names||{})[u]||'বন্ধু'})}));return out};
+const stReacts=it=>{const out=[];NRX.forEach(c=>Object.values(c.sr||{}).forEach(r=>{if(r&&r.to==ME.id&&r.at==it.at&&(r.e||[]).length)out.push({uid:r.u,e:r.e,name:(P[r.u]&&P[r.u].name)||(c.names||{})[r.u]||'বন্ধু'})}));return out};
+const myStR=(uid,at)=>{const c=NRX.find(x=>x.id==pairId(uid)),r=c&&c.sr&&c.sr[ME.id+'_'+at];return r&&r.e?r.e:[]};
+async function stReact(uid,at,em){
+  if((ME.blocked||[]).includes(uid))return toast('ব্লক করা থাকলে রিয়াকশন পাঠানো যাবে না');
+  const arr=myStR(uid,at).concat(em).slice(-30),c=pairId(uid),k=ME.id+'_'+at;
+  let e=NRX.find(x=>x.id==c);if(!e){e={id:c};NRX.push(e)}e.sr=e.sr||{};e.sr[k]={u:ME.id,to:uid,at,e:arr};
+  const el=$('#svmy');if(el)el.textContent=arr.join('');
+  try{await setDoc(doc(db,'chats',c),{members:[ME.id,uid],names:{[ME.id]:ME.name,[uid]:(P[uid]||{}).name||''},sr:{[k]:{u:ME.id,to:uid,at,e:arr}}},{merge:true})}catch(er){toast('রিয়াকশন যায়নি: '+(er.code||''))}
+}
 function storiesV(){
   if(!ME)return '';
   const mine=stOf(ME);
@@ -1035,7 +1047,7 @@ function stSheet(){
   closeS();const n=stOf(ME).length;
   sheet(`<b>আপনার স্টোরি</b>${n?`<button class="btn" onclick="closeS();stOpen('${ME.id}')">▶️ আমার স্টোরি দেখুন (${n})</button>`:''}<button class="btn o" onclick="closeS();$('#sti').click()">🖼 গ্যালারি (ছবি / ভিডিও)</button><button class="btn o" onclick="closeS();$('#stv').click()">🎥 ভিডিও রেকর্ড</button><button class="btn o" onclick="closeS();$('#stc').click()">📷 ক্যামেরা</button><button class="btn o" onclick="stText()">✍️ লেখা স্টোরি</button>${n?`<button class="btn o" style="color:var(--dg)" onclick="stClear()">🗑 সব স্টোরি মুছুন</button>`:''}<button class="btn o" onclick="closeS()">বাতিল</button>`);
 }
-function stEnc(im){for(const M of [720,600,480,360,280])for(const q of [.7,.55,.42,.32]){const k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<=70000)return d}return ''}
+function stEnc(im){for(const M of [960,800,640,480,360])for(const q of [.8,.68,.55,.42,.32]){const k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<=100000)return d}return ''}
 function pickStory(e){
   const f=e.files[0];e.value='';if(!f)return;
   if((f.type||'').startsWith('video/'))return stVideo(f);
@@ -1058,8 +1070,8 @@ async function svLoadVid(it,v){
   const el=$('#svv'),l=$('#svl');if(l)l.remove();
   if(!el)return;
   if(!d){el.remove();$('.svi').insertAdjacentHTML('beforeend','<p class="em" style="position:absolute">ভিডিও লোড হয়নি</p>');v.t=setTimeout(svNext,2500);return}
-  el.src=d;el.onended=svNext;
-  try{await el.play()}catch(e){el.muted=true;try{await el.play()}catch(e2){}}
+  el.onloadedmetadata=()=>{if(el.videoHeight>el.videoWidth)el.style.objectFit='cover'};el.src=d;el.onended=svNext;
+  try{await el.play()}catch(e){el.muted=true;try{await el.play()}catch(e2){}$('.svi')&&$('.svi').insertAdjacentHTML('beforeend','<div onclick="const x=$(\'#svv\');if(x)x.muted=false;this.remove()" style="position:absolute;top:10px;right:10px;z-index:5;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:16px;font-size:14px;cursor:pointer">🔇 শব্দ চালু</div>')}
   v.t=setTimeout(svNext,((it.dur||10)+3)*1000);
 }
 function stDelVid(items){(items||[]).forEach(x=>{if(x&&x.vid)deleteDoc(doc(db,'storyVideos',x.vid)).catch(()=>{})})}
@@ -1068,29 +1080,30 @@ async function stVideo(f){
   if(typeof MediaRecorder=='undefined'||!HTMLCanvasElement.prototype.captureStream)return toast('এই ফোনে ভিডিও স্টোরি সাপোর্ট করে না');
   const list=(ME.stories||[]).filter(x=>Date.now()-x.at<864e5);if(list.length>=4)return toast('একসাথে সর্বোচ্চ ৪টি স্টোরি রাখা যায়। আগে একটি মুছুন');
   const url=URL.createObjectURL(f),v=document.createElement('video');
-  v.src=url;v.playsInline=true;v.preload='auto';v.muted=false;
-  sheet(`<b>🎥 ভিডিও প্রস্তুত হচ্ছে...</b><p class="mu" id="stvp" style="line-height:1.5">অপেক্ষা করুন। সর্বোচ্চ প্রথম ১০ সেকেন্ড রাখা হবে।</p>`);
+  v.src=url;v.playsInline=true;v.preload='auto';v.muted=true;
+  sheet(`<b>🎥 ভিডিও প্রস্তুত হচ্ছে...</b><p class="mu" id="stvp" style="line-height:1.5">অপেক্ষা করুন। সর্বোচ্চ প্রথম ৯ সেকেন্ড রাখা হবে।</p>`);
   let ac=null;
   try{
     await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej(new Error('read'));setTimeout(()=>rej(new Error('timeout')),15000)});
-    const dur=Math.min(10,isFinite(v.duration)&&v.duration>0?v.duration:10),sc=Math.min(1,360/Math.max(v.videoWidth,v.videoHeight,1));
+    const dur=Math.min(9,isFinite(v.duration)&&v.duration>0?v.duration:10),sc=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight,1));
     const W=Math.max(2,Math.round(v.videoWidth*sc/2)*2),H=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
     const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d'),stream=cv.captureStream(20);
-    try{ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){ac=null}
-    try{await v.play()}catch(e){v.muted=true;await v.play()}
+    let asrc=null;
+    try{ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();if(f.size<=60e6){const buf=await ac.decodeAudioData(await f.arrayBuffer()),dst=ac.createMediaStreamDestination();asrc=ac.createBufferSource();asrc.buffer=buf;asrc.connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}}catch(e){asrc=null}
+    await v.play();
     const mt=['video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
-    const rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:260000,audioBitsPerSecond:24000}),chunks=[];
+    const rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:420000,audioBitsPerSecond:24000}),chunks=[];
     rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     const stopped=new Promise(r=>rec.onstop=r);
-    rec.start(500);const t0=performance.now();let el=0;
+    rec.start(500);const t0=performance.now();let el=0;if(asrc){try{asrc.start(0)}catch(e){asrc=null}}
     await new Promise(res=>{const draw=()=>{cx.drawImage(v,0,0,W,H);el=(performance.now()-t0)/1000;const p=$('#stvp');if(p)p.textContent='প্রস্তুত হচ্ছে... '+Math.min(100,Math.round(el/dur*100))+'%';if(el>=dur||v.ended){res();return}requestAnimationFrame(draw)};draw()});
     rec.stop();v.pause();await stopped;
     const blob=new Blob(chunks,{type:'video/webm'});
     const d=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)});
-    if(d.length>900000){closeS();return toast('ভিডিওটা বেশি বড় হয়ে গেছে, ছোট ভিডিও দিন')}
+    if(d.length>930000){closeS();return toast('ভিডিওটা বেশি বড় হয়ে গেছে, ছোট ভিডিও দিন')}
     STMPV={d,dur:Math.max(1,Math.round(Math.min(dur,el)))};
-    closeS();
-    sheet(`<b>নতুন ভিডিও স্টোরি</b><video src="${URL.createObjectURL(blob)}" controls playsinline style="width:100%;max-height:42vh;border-radius:14px;background:#000"></video><input id="stcap" maxlength="120" placeholder="ক্যাপশন লিখুন (ঐচ্ছিক)"><button class="btn" onclick="stPostVid()">স্টোরিতে শেয়ার করুন</button><button class="btn o" onclick="closeS()">বাতিল</button>`);
+    closeS();if(!asrc)toast('এই ভিডিওর শব্দ নেওয়া যায়নি, ভিডিও নিঃশব্দ হবে');
+    sheet(`<b>নতুন ভিডিও স্টোরি</b><video src="${URL.createObjectURL(blob)}" controls playsinline style="width:100%;max-height:52vh;border-radius:14px;background:#000"></video><input id="stcap" maxlength="120" placeholder="ক্যাপশন লিখুন (ঐচ্ছিক)"><button class="btn" onclick="stPostVid()">স্টোরিতে শেয়ার করুন</button><button class="btn o" onclick="closeS()">বাতিল</button>`);
   }catch(e){closeS();toast('ভিডিও প্রস্তুত করা যায়নি')}
   finally{try{if(ac)ac.close()}catch(e){}URL.revokeObjectURL(url)}
 }
@@ -1130,8 +1143,8 @@ function svShow(){
   const v=SV;if(!v||!$('#sv'))return;clearTimeout(v.t);
   const it=v.items[v.i],mine=v.uid==ME.id,p=v.p;
   const bars=v.items.map((_,k)=>`<i class="${k<v.i?'d':k==v.i?'a':''}"${k==v.i&&it.k=='v'?` style="animation-duration:${it.dur||10}s"`:''}></i>`).join('');
-  const body=it.k=='v'?`<div class="svi"><video id="svv" playsinline style="max-width:100%;max-height:100%"></video>${it.c?`<div class="svc">${E(it.c)}</div>`:''}<p class="em" id="svl" style="position:absolute">লোড হচ্ছে...</p></div>`:it.k=='x'?`<div class="svx" style="background:linear-gradient(135deg,${(STG[it.g]||STG[0])[0]},${(STG[it.g]||STG[0])[1]})"><span>${E(it.d)}</span></div>`:`<div class="svi"><img src="${it.d}" alt="">${it.c?`<div class="svc">${E(it.c)}</div>`:''}</div>`;
-  $('#sv').innerHTML=`<div class="svb">${bars}</div><div class="svh">${av(p,38)}<div class="f" style="flex:1;min-width:0"><b>${E(mine?'আপনার স্টোরি':(p.name||''))}</b><p>${T(it.at)}</p></div>${mine?'<button onclick="svDel()">🗑</button>':''}<button onclick="closeSV()">✕</button></div><div class="svm">${body}<div class="svz l" onclick="svPrev()"></div><div class="svz r" onclick="svNext()"></div></div>${mine?`<div class="svf" onclick="svViews()">👁 ${stViewers(it).length} জন দেখেছে</div>`:''}`;
+  const body=it.k=='v'?`<div class="svi"><video id="svv" playsinline></video>${it.c?`<div class="svc">${E(it.c)}</div>`:''}<p class="em" id="svl" style="position:absolute">লোড হচ্ছে...</p></div>`:it.k=='x'?`<div class="svx" style="background:linear-gradient(135deg,${(STG[it.g]||STG[0])[0]},${(STG[it.g]||STG[0])[1]})"><span>${E(it.d)}</span></div>`:`<div class="svi"><img src="${it.d}" alt="" onload="if(this.naturalHeight>this.naturalWidth)this.style.objectFit='cover'">${it.c?`<div class="svc">${E(it.c)}</div>`:''}</div>`;
+  $('#sv').innerHTML=`<div class="svb">${bars}</div><div class="svh">${av(p,38)}<div class="f" style="flex:1;min-width:0"><b>${E(mine?'আপনার স্টোরি':(p.name||''))}</b><p>${T(it.at)}</p></div>${mine?'<button onclick="svDel()">🗑</button>':''}<button onclick="closeSV()">✕</button></div><div class="svm">${body}<div class="svz l" onclick="svPrev()"></div><div class="svz r" onclick="svNext()"></div></div>${mine?(()=>{const all=stReacts(it).flatMap(x=>x.e);return `<div class="svf" onclick="svViews()">👁 ${stViewers(it).length} জন দেখেছে${all.length?' · '+all.slice(0,8).join('')+(all.length>8?'+'+(all.length-8):''):''}</div>`})():`<div class="svr">${['❤️','😂','😮','😢','👍','🔥'].map(x=>`<span onclick="stReact('${v.uid}',${it.at},'${x}')">${x}</span>`).join('')}</div><div class="svm2" id="svmy">${myStR(v.uid,it.at).join('')}</div>`}`;
   if(!mine)stMark(v.uid,it.at);
   if(it.k=='v')svLoadVid(it,v);else v.t=setTimeout(svNext,5000);
 }
@@ -1148,10 +1161,11 @@ async function svDel(){
 }
 function svViews(){
   if(!SV)return;clearTimeout(SV.t);const it=SV.items[SV.i],vs=stViewers(it);
-  sheet(`<b>👁 যারা দেখেছে (${vs.length})</b>${vs.length?vs.map(x=>`<div class="row">${av(P[x.uid]||{name:x.name},40)}<div class="f"><b>${E(x.name)}</b></div></div>`).join(''):'<p class="em">এখনো কেউ দেখেনি</p>'}<button class="btn o" onclick="closeS()">বন্ধ করুন</button>`);
+  const rm={};stReacts(it).forEach(x=>{rm[x.uid]=x.e});const ids=[...new Set([...vs.map(x=>x.uid),...Object.keys(rm)])];const nm=u=>((vs.find(x=>x.uid==u)||{}).name)||((P[u]||{}).name)||'বন্ধু';
+  sheet(`<b>👁 যারা দেখেছে (${ids.length})</b>${ids.length?ids.map(u=>`<div class="row">${av(P[u]||{name:nm(u)},40)}<div class="f"><b>${E(nm(u))}</b>${rm[u]?`<div style="font-size:20px;word-break:break-all">${rm[u].join('')}</div>`:''}</div></div>`).join(''):'<p class="em">এখনো কেউ দেখেনি</p>'}<button class="btn o" onclick="closeS()">বন্ধ করুন</button>`);
 }
 function coverSheet(){closeS();sheet(`<b>কভার / ওয়ালপেপার</b><button class="btn o" onclick="closeS();$('#pcv').click()">🖼 গ্যালারি থেকে বেছে নিন</button>${ME.cover?'<button class="btn o" onclick="rmCover()" style="color:var(--dg)">🗑 কভার সরিয়ে দিন</button>':''}<button class="btn o" onclick="closeS()">বাতিল</button>`)}
-function pickCover(e){const f=e.files[0];e.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const M=800,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.72,d=c.toDataURL('image/jpeg',q);while(d.length>600000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}try{await updateDoc(doc(db,'users',ME.id),{cover:d});ME.cover=d;toast('কভার আপডেট হয়েছে');if(scr=='profile')render()}catch(er){toast('কভার সেভ হয়নি: '+(er.code||''))}};im.onerror=()=>toast('ছবিটি পড়া যায়নি');im.src=r.result};r.readAsDataURL(f)}
+function pickCover(e){const f=e.files[0];e.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const M=800,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.72,d=c.toDataURL('image/jpeg',q);while(d.length>450000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}try{await updateDoc(doc(db,'users',ME.id),{cover:d});ME.cover=d;toast('কভার আপডেট হয়েছে');if(scr=='profile')render()}catch(er){toast('কভার সেভ হয়নি: '+(er.code||''))}};im.onerror=()=>toast('ছবিটি পড়া যায়নি');im.src=r.result};r.readAsDataURL(f)}
 async function rmCover(){closeS();try{await updateDoc(doc(db,'users',ME.id),{cover:''});ME.cover='';toast('কভার সরানো হয়েছে');if(scr=='profile')render()}catch(er){toast('হয়নি: '+(er.code||''))}}
 async function rmPhoto(){closeS();try{await updateDoc(doc(db,'users',ME.id),{photo:''});toast('ছবি সরানো হয়েছে')}catch(er){toast('হয়নি: '+(er.code||''))}}
 
@@ -1220,7 +1234,7 @@ window.addEventListener('popstate',()=>{
   if(Date.now()-hkaLast<2200){history.back();return}
   hkaLast=Date.now();toast('বের হতে আবার Back চাপুন');hkaArm();
 });
-Object.assign(window,{stPostVid,stSheet,stText,stG,stPostImg,stPostTxt,pickStory,stOpen,svNext,svPrev,closeSV,svDel,svViews,stClear,ntReact,notifSheet,openU,closeU,upAct,bioSheet,bioSave,coverSheet,pickCover,rmCover,aboutSheet,ntEdit,ntIn,ntSave,ntDel,ntView,loadNotes,$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,toggleReg,rpt,chatMenu,msgMenu,delMsg,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang,themeSheet,setTheme,pickThemeImg,pwSheet,changePw,fsSheet,setFS,toggleLastSeen,blockedSheet,toggleBlock,toggleMute,toggleStar,starList,toggleReaction,fwdSheet,fwdTo,typing,groupCreateSheet,toggleGSel,pickGroupImg,createGroup,openGroup,groupMenu,groupMembers,removeMember,addMemberSheet,addMember,leaveGroupAsk,leaveGroup,groupEditSheet,saveGroupEdit,pickGroupImg2,chatRowMenu,removeChat});
+Object.assign(window,{stReact,stPostVid,stSheet,stText,stG,stPostImg,stPostTxt,pickStory,stOpen,svNext,svPrev,closeSV,svDel,svViews,stClear,ntReact,notifSheet,openU,closeU,upAct,bioSheet,bioSave,coverSheet,pickCover,rmCover,aboutSheet,ntEdit,ntIn,ntSave,ntDel,ntView,loadNotes,$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,toggleReg,rpt,chatMenu,msgMenu,delMsg,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang,themeSheet,setTheme,pickThemeImg,pwSheet,changePw,fsSheet,setFS,toggleLastSeen,blockedSheet,toggleBlock,toggleMute,toggleStar,starList,toggleReaction,fwdSheet,fwdTo,typing,groupCreateSheet,toggleGSel,pickGroupImg,createGroup,openGroup,groupMenu,groupMembers,removeMember,addMemberSheet,addMember,leaveGroupAsk,leaveGroup,groupEditSheet,saveGroupEdit,pickGroupImg2,chatRowMenu,removeChat});
 render();
 </script>
 </body>
