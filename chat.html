@@ -343,6 +343,21 @@ select{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--
 .nfl .sec{font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,30,120,.55);margin:8px 4px 0}
 .nfx{background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.75);color:#0a2260;width:30px;height:30px;border-radius:50%;cursor:pointer;flex:none;font-size:14px;line-height:1}
 :root[data-th] #nf::before{content:"";position:absolute;top:0;left:0;right:0;height:210px;z-index:0;pointer-events:none;background:linear-gradient(180deg,var(--scrim,rgba(0,25,100,.45)),transparent)}
+.sc{flex:none;width:86px;height:126px;border-radius:18px;position:relative;overflow:hidden;margin:2px 6px;cursor:pointer;border:2.5px solid rgba(255,255,255,.7);box-shadow:0 6px 16px rgba(8,50,170,.3);background:#2b3f7a;align-self:center}
+.sc.h{border-color:var(--ac);box-shadow:0 0 14px rgba(var(--pg),.75)}
+.scb,.scb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stx{position:absolute;inset:0;display:grid;place-items:center;padding:8px;text-align:center;color:#fff;font-weight:700;font-size:12px;line-height:1.25;word-break:break-word}
+.sca{position:absolute;left:5px;top:5px;z-index:2}
+.sca .av{border:2px solid #fff}
+.scn{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;font-size:11.5px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7));overflow:hidden;white-space:nowrap;text-overflow:ellipsis;z-index:2}
+.crp{position:fixed;inset:0;z-index:11;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;padding:20px}
+.crp p{font-size:13px;opacity:.8;text-align:center;margin:0;max-width:320px}
+.crs{position:relative;overflow:hidden;touch-action:none;background:#000;border-radius:12px;cursor:grab}
+.crs img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.crm{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle closest-side at center,transparent 0,transparent calc(100% - 2px),#fff calc(100% - 2px),#fff 100%,rgba(0,0,0,.62) 100%)}
+.crp input[type=range]{width:100%;accent-color:var(--ac);background:transparent;border:0;box-shadow:none;padding:0}
+.crb{display:grid;gap:8px;width:100%;max-width:320px}
+.crp .btn.o{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
 .stg{display:flex;gap:10px;justify-content:center}
 .stg span{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 
@@ -1048,7 +1063,40 @@ async function sv(){const n=$('#en').value.trim();if(!n)return toast('নাম 
 const lo=()=>signOut(auth);
 const myPic=z=>ME&&ME.photo?`<img src="${E(ME.photo)}" width="${z}" height="${z}" style="display:block;border-radius:50%;object-fit:cover" alt="">`:logo(z);
 function photoSheet(){closeS();sheet(`<b>প্রোফাইল ছবি</b><button class="btn o" onclick="closeS();$('#pf').click()">🖼 গ্যালারি থেকে বেছে নিন</button><button class="btn o" onclick="closeS();$('#pc').click()">📷 সেলফি তুলুন</button>${ME.photo?'<button class="btn o" onclick="rmPhoto()" style="color:var(--dg)">🗑 ছবি সরিয়ে দিন</button>':''}`)}
-function pickProf(e){const f=e.files[0];e.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const S=256,s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=S;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,S,S);try{await updateDoc(doc(db,'users',ME.id),{photo:c.toDataURL('image/jpeg',.8)});toast('প্রোফাইল ছবি আপডেট হয়েছে')}catch(er){toast('ছবি সেভ হয়নি: '+(er.code||''))}};im.onerror=()=>toast('ছবিটি পড়া যায়নি');im.src=r.result};r.readAsDataURL(f)}
+function pickProf(e){const f=e.files[0];e.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>openCrop(im,320,async d=>{try{await updateDoc(doc(db,'users',ME.id),{photo:d});toast('প্রোফাইল ছবি আপডেট হয়েছে')}catch(er){toast('ছবি সেভ হয়নি: '+(er.code||''))}});im.onerror=()=>toast('ছবিটি পড়া যায়নি');im.src=r.result};r.readAsDataURL(f)}
+/* ---------- Photo cropper (zoom + drag) ---------- */
+let CR=null;
+function crClamp(){const c=CR;c.s=Math.max(c.min,Math.min(c.min*4,c.s));c.x=Math.min(0,Math.max(c.V-c.w*c.s,c.x));c.y=Math.min(0,Math.max(c.V-c.h*c.s,c.y))}
+function crDraw(){const c=CR;if(!c)return;crClamp();const el=$('#cri');if(el)el.style.transform=`translate(${c.x}px,${c.y}px) scale(${c.s})`;const z=$('#crz');if(z)z.value=Math.round(c.s/c.min*100)}
+function crZoomAt(ns,cx,cy){const c=CR,t=Math.max(c.min,Math.min(c.min*4,ns)),r=t/c.s;c.x=cx-(cx-c.x)*r;c.y=cy-(cy-c.y)*r;c.s=t;crDraw()}
+function crZoom(v){if(CR)crZoomAt(CR.min*v/100,CR.V/2,CR.V/2)}
+const crPts=()=>[...CR.p.values()];
+const crDist=()=>{const a=crPts();return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+function openCrop(im,out,cb){
+  closeCrop();
+  const V=Math.max(200,Math.min(320,Math.floor(Math.min(window.innerWidth,560))-48)),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,min=V/Math.min(w,h);
+  CR={im,w,h,V,min,s:min,x:(V-w*min)/2,y:(V-h*min)/2,out,cb,p:new Map(),d0:0};
+  document.body.insertAdjacentHTML('beforeend',`<div id="crp" class="crp"><b style="font-size:18px">ছবি ঠিক করুন</b><p>দুই আঙুলে জুম করুন, বা নিচের স্লাইডার টানুন। ছবি টেনে যেদিকে ইচ্ছে সরান।</p><div id="crs" class="crs" style="width:${V}px;height:${V}px"><img id="cri" alt="" draggable="false" style="width:${w}px;height:${h}px"><div class="crm"></div></div><input id="crz" type="range" min="100" max="400" value="100" oninput="crZoom(this.value)" style="max-width:${V}px"><div class="crb"><button class="btn" onclick="crSave()">✔ সেভ করুন</button><button class="btn o" onclick="closeCrop()">বাতিল</button></div></div>`);
+  $('#cri').src=im.src;
+  const st=$('#crs');
+  st.addEventListener('pointerdown',e=>{try{st.setPointerCapture(e.pointerId)}catch(_){}CR.p.set(e.pointerId,{x:e.clientX,y:e.clientY});if(CR.p.size==2)CR.d0=crDist()});
+  st.addEventListener('pointermove',e=>{
+    if(!CR||!CR.p.has(e.pointerId))return;const prev=CR.p.get(e.pointerId),n={x:e.clientX,y:e.clientY};
+    if(CR.p.size==1){CR.x+=n.x-prev.x;CR.y+=n.y-prev.y;CR.p.set(e.pointerId,n);crDraw()}
+    else{CR.p.set(e.pointerId,n);const d=crDist(),a=crPts(),r=st.getBoundingClientRect();if(CR.d0>0)crZoomAt(CR.s*d/CR.d0,(a[0].x+a[1].x)/2-r.left,(a[0].y+a[1].y)/2-r.top);CR.d0=d}
+  });
+  const up=e=>{if(!CR)return;CR.p.delete(e.pointerId);CR.d0=0};
+  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  st.addEventListener('wheel',e=>{e.preventDefault();const r=st.getBoundingClientRect();crZoomAt(CR.s*(e.deltaY<0?1.1:.9),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  crDraw();
+}
+function crSave(){
+  const c=CR;if(!c)return;const cv=document.createElement('canvas');cv.width=cv.height=c.out;
+  const sw=c.V/c.s;cv.getContext('2d').drawImage(c.im,-c.x/c.s,-c.y/c.s,sw,sw,0,0,c.out,c.out);
+  const d=cv.toDataURL('image/jpeg',.85),cb=c.cb;closeCrop();cb(d);
+}
+function closeCrop(){const e=$('#crp');if(e)e.remove();CR=null}
+
 function bioSheet(){closeS();sheet(`<b>বায়ো লিখুন</b><textarea id="bio1" rows="3" maxlength="150" placeholder="নিজের সম্পর্কে কিছু লিখুন..." oninput="$('#bioc').textContent=this.value.length+'/150'" style="border-radius:18px;resize:none">${E(ME.bio||'')}</textarea><div id="bioc" class="mu" style="text-align:right">${(ME.bio||'').length}/150</div><button class="btn" onclick="bioSave()">সংরক্ষণ</button><button class="btn o" onclick="closeS()">বাতিল</button>`);setTimeout(()=>{const t=$('#bio1');if(t)t.focus()},120)}
 async function bioSave(){const b=$('#bio1').value.trim();try{await updateDoc(doc(db,'users',ME.id),{bio:b});ME.bio=b;closeS();toast('বায়ো আপডেট হয়েছে');if(scr=='profile')render()}catch(e){toast('সংরক্ষণ হয়নি: '+(e.code||''))}}
 /* ---------- Other users' profile (overlay) ---------- */
@@ -1145,7 +1193,10 @@ function storiesV(){
   const fr=(ME.friends||[]).map(i=>P[i]).filter(p=>p&&stOf(p).length&&!(ME.blocked||[]).includes(p.id))
     .sort((a,b)=>(Number(!!stSeen(a))-Number(!!stSeen(b)))||(Math.max(...stOf(b).map(x=>x.at))-Math.max(...stOf(a).map(x=>x.at))));
   const it=(p,name,fn,ring,add)=>`<div class="nt" onclick="${fn}"><div class="nw"><div class="nr ${ring}">${av(p,58)}</div>${add?'<span class="sadd">+</span>':''}</div><div class="nn">${E(name)}</div></div>`;
-  return it(ME,'আপনার স্টোরি','stSheet()',mine.length?'h':'',1)+fr.map(p=>it(p,p.name||'',`stOpen('${p.id}')`,stSeen(p)?'sn':'h',0)).join('')+'<div class="nxt" onclick="this.parentElement.scrollBy({left:180,behavior:\'smooth\'})">›</div>';
+  const card=p=>{const a=stOf(p),up=viewedUpto(p.id),pick=a.find(x=>x.at>up)||a[a.length-1],seen=stSeen(p);
+    const th=pick.k=='i'?`<img src="${pick.d}" alt="">`:pick.k=='x'?`<div class="stx" style="background:linear-gradient(135deg,${(STG[pick.g]||STG[0])[0]},${(STG[pick.g]||STG[0])[1]})"><span>${E(String(pick.d).slice(0,40))}</span></div>`:`<div class="stx" style="background:linear-gradient(135deg,#232526,#414345);font-size:28px"><span>▶️</span></div>`;
+    return `<div class="sc ${seen?'':'h'}" onclick="stOpen('${p.id}')"><div class="scb">${th}</div><div class="sca">${av(p,28)}</div><div class="scn">${E(p.name||'')}</div></div>`};
+  return it(ME,'আপনার স্টোরি','stSheet()',mine.length?'h':'',1)+fr.map(p=>card(p)).join('')+'<div class="nxt" onclick="this.parentElement.scrollBy({left:180,behavior:\'smooth\'})">›</div>';
 }
 function stSheet(){
   closeS();const n=stOf(ME).length;
@@ -1325,6 +1376,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fitVV);visual
 let hkaArmed=false,hkaLast=0;
 function hkaBack(){
   if(document.querySelector('.ov')){closeS();return true}
+  if($('#crp')){closeCrop();return true}
   if($('#nf')){closeNF();return true}
   if($('#sv')){closeSV();return true}
   if($('#up')){closeU();return true}
@@ -1343,7 +1395,7 @@ window.addEventListener('popstate',()=>{
   if(Date.now()-hkaLast<2200){history.back();return}
   hkaLast=Date.now();toast('বের হতে আবার Back চাপুন');hkaArm();
 });
-Object.assign(window,{ndDel,ndAll,closeNF,nfAct,cancelInvite,acceptGroup,declineGroup,svDelDo,stReact,stPostVid,stSheet,stText,stG,stPostImg,stPostTxt,pickStory,stOpen,svNext,svPrev,closeSV,svDel,svViews,stClear,ntReact,notifSheet,openU,closeU,upAct,bioSheet,bioSave,coverSheet,pickCover,rmCover,aboutSheet,ntEdit,ntIn,ntSave,ntDel,ntView,loadNotes,$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,toggleReg,rpt,chatMenu,msgMenu,delMsg,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang,themeSheet,setTheme,pickThemeImg,pwSheet,changePw,fsSheet,setFS,toggleLastSeen,blockedSheet,toggleBlock,toggleMute,toggleStar,starList,toggleReaction,fwdSheet,fwdTo,typing,groupCreateSheet,toggleGSel,pickGroupImg,createGroup,openGroup,groupMenu,groupMembers,removeMember,addMemberSheet,addMember,leaveGroupAsk,leaveGroup,groupEditSheet,saveGroupEdit,pickGroupImg2,chatRowMenu,removeChat});
+Object.assign(window,{crZoom,crSave,closeCrop,ndDel,ndAll,closeNF,nfAct,cancelInvite,acceptGroup,declineGroup,svDelDo,stReact,stPostVid,stSheet,stText,stG,stPostImg,stPostTxt,pickStory,stOpen,svNext,svPrev,closeSV,svDel,svViews,stClear,ntReact,notifSheet,openU,closeU,upAct,bioSheet,bioSave,coverSheet,pickCover,rmCover,aboutSheet,ntEdit,ntIn,ntSave,ntDel,ntView,loadNotes,$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,toggleReg,rpt,chatMenu,msgMenu,delMsg,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang,themeSheet,setTheme,pickThemeImg,pwSheet,changePw,fsSheet,setFS,toggleLastSeen,blockedSheet,toggleBlock,toggleMute,toggleStar,starList,toggleReaction,fwdSheet,fwdTo,typing,groupCreateSheet,toggleGSel,pickGroupImg,createGroup,openGroup,groupMenu,groupMembers,removeMember,addMemberSheet,addMember,leaveGroupAsk,leaveGroup,groupEditSheet,saveGroupEdit,pickGroupImg2,chatRowMenu,removeChat});
 render();
 </script>
 </body>
