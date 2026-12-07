@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>Typing Master</title>
+<style>
+:root{--bg:#071426;--panel:#0d2038;--panel2:#102944;--line:#1d3b5b;--text:#eaf4ff;--muted:#91a9c3;--blue:#36b8ff;--cyan:#35e0d0;--green:#50dfa0;--red:#ff6b7d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#153e66 0%,#091a30 45%,#050e1c 100%);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:var(--text);padding:22px 14px 40px}
+.wrap{max-width:920px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;color:#042036;font-size:22px;font-weight:900;box-shadow:0 8px 28px #25bfff35}.brand h1{font-size:20px;margin:0;letter-spacing:.3px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.pill{border:1px solid #285176;background:#102944;color:#b9d9f5;padding:8px 12px;border-radius:99px;font-size:12px}
+.hero{text-align:center;margin:18px 0 22px}.hero h2{font-size:clamp(25px,5vw,38px);margin:0 0 7px;letter-spacing:-.8px}.hero h2 span{color:var(--cyan)}.hero p{margin:0;color:var(--muted);font-size:14px}
+.panel{background:linear-gradient(145deg,#102944ee,#0a1b30f2);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 55px #0005}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 7px 3px}.field select{width:100%;background:#08182a;color:var(--text);border:1px solid #294765;border-radius:12px;padding:12px;font-size:14px;outline:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.stat{background:#08192c;border:1px solid #1b3854;border-radius:15px;padding:13px 10px;text-align:center}.stat strong{display:block;font-size:25px;color:var(--cyan);font-variant-numeric:tabular-nums}.stat small{font-size:11px;color:var(--muted)}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 2px 9px}.prompt-head h3{font-size:14px;margin:0}.hint{color:var(--muted);font-size:11px}
+.quote{min-height:125px;background:#071729;border:1px solid #1b3854;border-radius:15px;padding:17px;font-size:19px;line-height:1.9;letter-spacing:.15px;overflow-wrap:anywhere;user-select:none}.quote .correct{color:var(--green)}.quote .wrong{color:var(--red);background:#ff6b7d20;border-radius:3px}.quote .pending{color:#829bb5}
+textarea{width:100%;min-height:115px;resize:vertical;margin-top:12px;background:#071729;border:1px solid #294765;border-radius:15px;padding:15px;color:var(--text);font:16px/1.7 inherit;outline:none}textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #36b8ff18}textarea:disabled{opacity:.55}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:13px;padding:12px 18px;font-weight:750;font-size:14px;cursor:pointer;transition:.18s}.primary{background:linear-gradient(110deg,var(--blue),var(--cyan));color:#042036;box-shadow:0 8px 22px #28c5e633}.secondary{background:#173451;color:#d9edff;border:1px solid #2a4d6c}.btn:active{transform:scale(.98)}.message{color:var(--muted);font-size:12px;margin:12px 2px 0;min-height:18px}
+.result{display:none;margin-top:18px;padding:18px;background:#071729;border:1px solid #27604f;border-radius:16px}.result h3{margin:0 0 12px;color:var(--green)}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.result-grid div{background:#0d2437;padding:12px;border-radius:12px;text-align:center}.result-grid b{display:block;font-size:22px}.result-grid small{color:var(--muted)}
+footer{text-align:center;color:#6f89a4;font-size:11px;margin-top:20px}
+@media(max-width:600px){body{padding:16px 11px 30px}.panel{padding:14px;border-radius:18px}.controls{grid-template-columns:1fr 1fr}.controls .field:first-child{grid-column:span 2}.stats{grid-template-columns:repeat(2,1fr)}.quote{font-size:17px;min-height:140px}.top{margin-bottom:18px}.pill{font-size:10px}.result-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">⌨</div><div><h1>Typing Master</h1><p>Practice • Improve • Master</p></div></div>
+    <div class="pill">✦ OFFLINE PRACTICE</div>
+  </header>
+  <section class="hero"><h2>Make every <span>keystroke</span> count.</h2><p>বাংলা ও English টাইপিং অনুশীলন করো, নিজের উন্নতি দেখো।</p></section>
+
+  <main class="panel">
+    <div class="controls">
+      <div class="field"><label for="language">ভাষা / Language</label><select id="language"><option value="en">English</option><option value="bn">বাংলা</option></select></div>
+      <div class="field"><label for="duration">সময় / Time</label><select id="duration"><option value="30">৩০ সেকেন্ড</option><option value="60" selected>১ মিনিট</option><option value="180">৩ মিনিট</option></select></div>
+      <div class="field"><label for="level">কঠিনতা / Level</label><select id="level"><option value="easy">সহজ / Easy</option><option value="medium" selected>মাঝারি / Medium</option><option value="hard">কঠিন / Hard</option></select></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong id="timer">60</strong><small>সময় / Seconds</small></div>
+      <div class="stat"><strong id="wpm">0</strong><small>গতি / WPM</small></div>
+      <div class="stat"><strong id="accuracy">100%</strong><small>নির্ভুলতা / Accuracy</small></div>
+      <div class="stat"><strong id="errors">0</strong><small>ভুল / Errors</small></div>
+    </div>
+
+    <div class="prompt-head"><h3>নিচের লেখাটি টাইপ করো</h3><span class="hint">সবুজ = সঠিক · লাল = ভুল</span></div>
+    <div class="quote" id="quote" aria-label="Typing text"></div>
+    <textarea id="typing" placeholder="এখানে টাইপ করা শুরু করো... / Start typing here..." disabled spellcheck="false" autocapitalize="off"></textarea>
+    <div class="actions">
+      <button class="btn primary" id="start">▶ শুরু করো / Start</button>
+      <button class="btn secondary" id="reset">↻ নতুন লেখা / Reset</button>
+    </div>
+    <p class="message" id="message">শুরু করতে Start চাপো। টাইপ করা শুরু করলে সময় গণনা শুরু হবে।</p>
+    <section class="result" id="result">
+      <h3>✓ অনুশীলন শেষ! / Test complete</h3>
+      <div class="result-grid">
+        <div><b id="finalWpm">0</b><small>WPM</small></div>
+        <div><b id="finalAccuracy">100%</b><small>Accuracy</small></div>
+        <div><b id="finalChars">0</b><small>সঠিক অক্ষর / Correct</small></div>
+        <div><b id="finalErrors">0</b><small>ভুল / Errors</small></div>
+        <div><b id="finalBest">0</b><small>সেরা WPM / Best</small></div>
+      </div>
+    </section>
+  </main>
+  <footer>Typing Master · Your practice stays on this device</footer>
+</div>
+<script>
+const samples = {
+ en:{
+  easy:["Practice every day and your typing will become faster.","Small steps every day can make a big difference.","Stay focused and type each word with care."],
+  medium:["The best way to improve typing is to practice with patience and focus.","Technology makes communication faster, but accuracy is always important.","A little practice every day can build a skill that lasts a lifetime."],
+  hard:["Consistency, concentration, and accuracy are the foundations of excellent typing skills.","Learning something new takes time, so keep practicing and celebrate every improvement.","A thoughtful person checks each sentence carefully before sharing it with the world."]
+ },
+ bn:{
+  easy:["আমি প্রতিদিন নতুন কিছু শিখতে ভালোবাসি।","নিয়মিত অনুশীলন করলে দক্ষতা বাড়ে।","সময়কে কাজে লাগানো খুবই গুরুত্বপূর্ণ।"],
+  medium:["প্রতিদিন অল্প সময় অনুশীলন করলে টাইপিংয়ের গতি ও নির্ভুলতা দুটোই বাড়বে।","মনোযোগ দিয়ে ধীরে ধীরে টাইপ করো, ভুল কমলে নিজের গতি এমনিতেই বাড়বে।","প্রযুক্তির সঠিক ব্যবহার আমাদের দৈনন্দিন জীবনকে আরও সহজ করে তোলে।"],
+  hard:["সাফল্য অর্জনের জন্য ধৈর্য, নিয়মিত অনুশীলন এবং নিজের প্রতি আত্মবিশ্বাস থাকা প্রয়োজন।","প্রতিটি নতুন দক্ষতা আয়ত্ত করতে সময় লাগে, তাই ভুল থেকে শিক্ষা নিয়ে সামনে এগিয়ে চলো।","মনোযোগ ধরে রেখে নির্ভুলভাবে টাইপ করার অভ্যাস গড়ে তুললে দ্রুত উন্নতি করা সম্ভব।"]
+ }
+};
+const $=id=>document.getElementById(id);
+let target="",started=false,finished=false,timeLeft=60,elapsed=0,timerId=null;
+let best=Number(localStorage.getItem("typingMasterBest")||0);
+function pickText(){const lang=$("language").value,level=$("level").value,arr=samples[lang][level];return arr[Math.floor(Math.random()*arr.length)];}
+function renderQuote(value=""){
+ const quote=$("quote");quote.innerHTML="";
+ [...target].forEach((ch,i)=>{const span=document.createElement("span");span.textContent=ch;span.className=i<value.length?(value[i]===ch?"correct":"wrong"):"pending";quote.appendChild(span);});
+}
+function metrics(){
+ const value=$("typing").value;let correct=0,errors=0;
+ for(let i=0;i<value.length;i++){if(value[i]===target[i])correct++;else errors++;}
+ const total=value.length,acc=total?Math.round(correct/total*100):100;
+ const minutes=Math.max(elapsed/60,1/60),wpm=Math.round((correct/5)/minutes);
+ $("wpm").textContent=wpm;$("accuracy").textContent=acc+"%";$("errors").textContent=errors;
+ return {correct,errors,acc,wpm,total};
+}
+function setText(){target=pickText();renderQuote();$("typing").value="";$("typing").disabled=true;$("result").style.display="none";started=false;finished=false;clearInterval(timerId);timeLeft=Number($("duration").value);elapsed=0;$("timer").textContent=timeLeft;$("wpm").textContent="0";$("accuracy").textContent="100%";$("errors").textContent="0";$("message").textContent="শুরু করতে Start চাপো। টাইপ করা শুরু করলে সময় গণনা শুরু হবে।";}
+function finish(){if(finished)return;finished=true;started=false;clearInterval(timerId);$("typing").disabled=true;const m=metrics();best=Math.max(best,m.wpm);localStorage.setItem("typingMasterBest",String(best));$("finalWpm").textContent=m.wpm;$("finalAccuracy").textContent=m.acc+"%";$("finalChars").textContent=m.correct;$("finalErrors").textContent=m.errors;$("finalBest").textContent=best;$("result").style.display="block";$("message").textContent="দারুণ চেষ্টা! আবার অনুশীলন করে নিজের রেকর্ড ভাঙো।";}
+function begin(){if(finished)setText();$("typing").disabled=false;$("typing").focus();$("message").textContent="এখন টাইপ করো!";if($("typing").value.length===0){} }
+function startClock(){if(started||finished)return;started=true;timerId=setInterval(()=>{timeLeft--;elapsed++;$("timer").textContent=timeLeft;metrics();if(timeLeft<=0)finish();},1000);}
+$("typing").addEventListener("input",()=>{if(finished)return;if(!started)startClock();renderQuote($("typing").value);const m=metrics();if($("typing").value.length>=target.length)finish();});
+$("start").addEventListener("click",()=>{if(finished)setText();begin();});
+$("reset").addEventListener("click",setText);
+["language","duration","level"].forEach(id=>$(id).addEventListener("change",setText));
+setText();
+</script>
+</body>
+</html>
