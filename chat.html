@@ -650,6 +650,7 @@ function startAll(){un.push(onSnapshot(query(collection(db,'chats'),where('membe
  un.push(onSnapshot(query(collection(db,'chats'),where('invited','array-contains',ME.id)),s=>{GINV=s.docs.map(d=>({id:d.id,...d.data()}));ntDraw();if(scr=='main'&&tab=='chats'&&!$('.ov'))render()},()=>{}));
  un.push(onSnapshot(query(collection(db,'noteComments'),where('owner','==',ME.id)),s=>{NCOM=s.docs.map(d=>({id:d.id,...d.data()}));ntDraw();if(scr=='main'&&tab=='chats'&&!$('.ov')&&!$('#np')&&!$('#nf'))render()},()=>{}));
  un.push(onSnapshot(query(collection(db,'noteComments'),where('toUser','==',ME.id)),s=>{NREP=s.docs.map(d=>({id:d.id,...d.data()}));if(scr=='main'&&tab=='chats'&&!$('.ov')&&!$('#np')&&!$('#nf'))render()},()=>{}));
+ un.push(onSnapshot(query(collection(db,'postComments'),where('owner','==',ME.id)),s=>{PCOM=s.docs.map(d=>({id:d.id,...d.data()}));if(scr=='main'&&tab=='chats'&&!$('.ov')&&!$('#np')&&!$('#nf')&&!$('#up'))render()},()=>{}));
  feedListen();un.push(()=>{FEEDU.forEach(f=>{try{f()}catch(e){}});FEEDU=[];FEED=[];FEEDK=''});
  const beat=()=>{if(ME){updateDoc(doc(db,'users',ME.id),{lastSeen:Date.now()}).catch(()=>{});if(cur)loadP(cur.isGroup?(cur.members||[]).filter(x=>x!=ME.id):[cur.o])}};beat();hb=setInterval(beat,25000);if(isAdm()&&!ME.isAdmin)updateDoc(doc(db,'users',ME.id),{isAdmin:true}).catch(()=>{});clearInterval(ntI);loadNotes();ntI=setInterval(loadNotes,60000)}
 async function loadP(ids){let ch=0;await Promise.all([...new Set(ids)].filter(Boolean).map(async i=>{if(P[i]&&Date.now()-P[i].t<25000)return;try{const s=await getDoc(doc(db,'users',i));if(s.exists()){P[i]={...s.data(),id:i,t:Date.now()};ch=1}}catch(e){}}));if(ch){if(cur)head();else if(scr=='main'&&tab=='chats')render()}}
@@ -1276,13 +1277,15 @@ async function upAct(fn,id){try{await window[fn](id)}catch(e){}setTimeout(()=>{i
 function ndGet(){try{return JSON.parse(localStorage.getItem(PK('hka_nd'))||'[]')}catch(e){return []}}
 function ndAdd(ks){try{localStorage.setItem(PK('hka_nd'),JSON.stringify([...new Set([...ndGet(),...ks])].slice(-400)))}catch(e){}}
 const unreadChats=()=>{const d=ndGet();return CH.filter(c=>c.lastBy!=ME.id&&c.lastAt>((c.reads||{})[ME.id]||0)&&!d.includes('m_'+c.id+'_'+c.lastAt))};
-const nbCount=()=>{const d=ndGet();return unreadChats().length+(ME.friendReq||[]).filter(i=>!d.includes('f_'+i)).length+GINV.filter(g=>!d.includes('g_'+g.id)).length+nrUnseen()+ncUnseen()};
+const nbCount=()=>{const d=ndGet();return unreadChats().length+(ME.friendReq||[]).filter(i=>!d.includes('f_'+i)).length+GINV.filter(g=>!d.includes('g_'+g.id)).length+nrUnseen()+ncUnseen()+pcUnseen()};
 function nfItems(){
   const d=ndGet(),out=[];
   const row=(k,sec,fn,ava,title,sub,extra)=>out.push({k,sec,h:`<div class="row" onclick="${fn}">${ava}<div class="f"><b>${title}</b>${sub?`<p class="mu">${sub}</p>`:''}${extra&&extra.big?`<div style="font-size:22px;word-break:break-all">${extra.big}</div>`:''}</div>${extra&&extra.btn?extra.btn:''}<button class="nfx" onclick="event.stopPropagation();ndDel('${k}')">✕</button></div>`});
   GINV.forEach(g=>{const k='g_'+g.id;if(d.includes(k))return;row(k,'গ্রুপের আমন্ত্রণ',"void 0",av({name:g.name||'গ্রুপ',photo:g.photo||''},42),'👥 '+E(g.name||'গ্রুপ'),E((g.names||{})[g.admin]||'অ্যাডমিন')+' আপনাকে আমন্ত্রণ জানিয়েছে',{btn:`<button class="chip" onclick="event.stopPropagation();acceptGroup('${g.id}')">গ্রহণ</button><button class="chip o" onclick="event.stopPropagation();nfAct('declineGroup','${g.id}')">বাতিল</button>`})});
   (ME.friendReq||[]).forEach(i=>{const p=P[i],k='f_'+i;if(!p||d.includes(k))return;row(k,'বন্ধুর অনুরোধ',`openU('${p.id}')`,av(p,42),E(p.name),'বন্ধুর অনুরোধ পাঠিয়েছে',{btn:`<button class="chip" onclick="event.stopPropagation();nfAct('acceptReq','${p.id}')">গ্রহণ</button><button class="chip o" onclick="event.stopPropagation();nfAct('declineReq','${p.id}')">বাতিল</button>`})});
   [...ncList(),...nrepList()].sort((a,b)=>b.t-a.t).forEach(x=>{const k='nc_'+x.id,mine=x.owner==ME.id;if(d.includes(k))return;row(k,'নোটে কমেন্ট',`closeNF();npOpen('${x.owner}')`,av(P[x.from]||{name:x.name||''},42),E(x.name||'বন্ধু'),(x.toUser==ME.id&&!mine?'আপনার কমেন্টে রিপ্লাই দিয়েছে: ':'আপনার নোটে কমেন্ট করেছে: ')+E(String(x.text).slice(0,60)))});
+  myPosts().forEach(x=>{const o=plOthers(x);if(!o.length)return;const k='pl_'+x.id+'_'+o.length;if(d.includes(k))return;const u=o[o.length-1];row(k,'পোস্টে লাইক',"closeNF();go('feed')",av(P[u]||{name:''},42),E((P[u]&&P[u].name)||'বন্ধু')+(o.length>1?' ও আরও '+(o.length-1)+' জন':''),'আপনার পোস্টে ❤️ লাইক দিয়েছে',{})});
+  PCOM.filter(x=>x.from!=ME.id).sort((a,b)=>b.t-a.t).forEach(x=>{const k='pc_'+x.id;if(d.includes(k))return;row(k,'পোস্টে কমেন্ট',"closeNF();go('feed')",av(P[x.from]||{name:x.name||''},42),E(x.name||'বন্ধু'),'আপনার পোস্টে কমেন্ট করেছে: '+E(String(x.text).slice(0,60)),{})});
   inRx().forEach(x=>{const k=`nr_${x.uid}_${ME.noteAt}_${x.e.length}`;if(d.includes(k))return;row(k,'নোটে রিয়াকশন',`openU('${x.uid}')`,av(P[x.uid]||{name:x.name},42),E(x.name),'আপনার নোটে রিয়াকশন দিয়েছে',{big:x.e.join('')})});
   (STORIES_ON?stOf(ME):[]).forEach(it=>stReacts(it).forEach(x=>{const k=`sr_${x.uid}_${it.at}_${x.e.length}`;if(d.includes(k))return;row(k,'স্টোরিতে রিয়াকশন',`closeNF();stOpen('${ME.id}')`,av(P[x.uid]||{name:x.name},42),E(x.name),'আপনার স্টোরিতে রিয়াকশন দিয়েছে',{big:x.e.join('')})}));
   unreadChats().forEach(c=>{const o=c.isGroup?null:c.members.find(x=>x!=ME.id),k='m_'+c.id+'_'+c.lastAt;const p=c.isGroup?{name:c.name||'গ্রুপ',photo:c.photo||''}:(P[o]||{name:(c.names||{})[o]||'ব্যবহারকারী'});row(k,'নতুন মেসেজ',`closeNF();${c.isGroup?`openGroup('${c.id}')`:`openChat('${o}')`}`,av(p,42),(c.isGroup?'👥 ':'')+E(p.name),E(c.last||'')+' • '+T(c.lastAt))});
@@ -1296,8 +1299,8 @@ function nfDraw(){
 async function notifSheet(){
   closeNF();closeS();
   document.body.insertAdjacentHTML('beforeend','<div id="nf" class="nfs"></div>');nfDraw();
-  await loadP([...(ME.friendReq||[]),...inRx().map(x=>x.uid)]);
-  try{localStorage.setItem('hka_nrs_'+(ME.noteAt||0),String(inRx().reduce((a,x)=>a+x.e.length,0)));localStorage.setItem(PK('hka_nct'),String(Date.now()))}catch(e){}
+  await loadP([...(ME.friendReq||[]),...inRx().map(x=>x.uid),...myPosts().flatMap(plOthers),...PCOM.map(x=>x.from)]);
+  try{localStorage.setItem('hka_nrs_'+(ME.noteAt||0),String(inRx().reduce((a,x)=>a+x.e.length,0)));localStorage.setItem(PK('hka_nct'),String(Date.now()));myPosts().forEach(x=>localStorage.setItem(PK('hka_pls_'+x.id),String(plOthers(x).length)))}catch(e){}
   nfDraw();
 }
 function closeNF(){const e=$('#nf');if(e){e.remove();if(scr=='main'&&!$('.ov'))render()}}
@@ -1332,6 +1335,7 @@ function feedListen(){
     bk[k]=s.docs.map(d=>({id:d.id,...d.data()}));
     FEED=bk.flat().sort((a,b)=>b.t-a.t);
     if(tab=='feed'&&scr=='main'&&!$('.ov')&&!$('#up'))feedDraw();
+    else if(tab=='chats'&&scr=='main'&&!$('.ov')&&!$('#up')&&!$('#np')&&!$('#nf'))render();
   },()=>{})));
 }
 function feedEnter(){if(!ME)return;if(FEEDK!=[ME.id,...(ME.friends||[])].slice(0,31).join(','))feedListen()}
@@ -1401,9 +1405,17 @@ function postCm(id){
 }
 async function postSend(id){
   const i=$('#pci'),t=i&&i.value.trim();if(!t)return;i.value='';
-  try{await addDoc(collection(db,'postComments'),{post:id,from:ME.id,name:ME.name,text:t,t:Date.now()});updateDoc(doc(db,'posts',id),{cc:increment(1)}).catch(()=>{})}catch(e){toast('কমেন্ট যায়নি: '+(e.code||''))}
+  try{await addDoc(collection(db,'postComments'),{post:id,owner:((FEED.find(y=>y.id==id)||{}).owner||''),from:ME.id,name:ME.name,text:t,t:Date.now()});updateDoc(doc(db,'posts',id),{cc:increment(1)}).catch(()=>{})}catch(e){toast('কমেন্ট যায়নি: '+(e.code||''))}
 }
 async function postCDel(cid,pid){try{await deleteDoc(doc(db,'postComments',cid));updateDoc(doc(db,'posts',pid),{cc:increment(-1)}).catch(()=>{})}catch(e){toast('হয়নি: '+(e.code||''))}}
+let PCOM=[];
+const myPosts=()=>FEED.filter(x=>x.owner==ME.id&&Date.now()-x.t<6048e5);
+const plOthers=x=>(x.likes||[]).filter(u=>u!=ME.id);
+const plSeen=id=>{try{return +localStorage.getItem(PK('hka_pls_'+id))||0}catch(e){return 0}};
+const pcUnseen=()=>{const d=ndGet();let t=0;try{t=+localStorage.getItem(PK('hka_nct'))||0}catch(e){}
+  const c=PCOM.filter(x=>x.from!=ME.id&&x.t>t&&!d.includes('pc_'+x.id)).length;
+  const l=myPosts().reduce((a,x)=>{const o=plOthers(x).length;return a+(d.includes('pl_'+x.id+'_'+o)?0:Math.max(0,o-plSeen(x.id)))},0);
+  return c+l};
 const STORIES_ON=false;
 function storiesV(){
   if(!ME||!STORIES_ON)return '';
