@@ -426,14 +426,15 @@ div.pfx{background:var(--pb2)}
 div.pfx::before,div.pfx::after{display:none}
 .pf-cvr{position:relative;height:310px;background-color:var(--pb3);background-size:cover;background-position:center top;background-image:radial-gradient(circle at 30% 30%,rgba(var(--pg),.55),transparent 60%),linear-gradient(180deg,var(--pb3),var(--pb2))}
 .pf-cvr::before{content:"";position:absolute;inset:0 0 auto 0;height:110px;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent);z-index:1;pointer-events:none}
-.pf-top.ov{position:absolute;top:0;left:0;right:0;z-index:3;padding-top:calc(12px + env(safe-area-inset-top,0px))}
-.pf-top.ov .pf-ic{background:rgba(0,0,0,.42);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.pf-top.tov{position:absolute;top:0;left:0;right:0;z-index:3;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.pf-top.tov .pf-ic{background:rgba(0,0,0,.42);color:#fff;border:1px solid rgba(255,255,255,.28)}
 .pf-lg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:112px;height:112px;border-radius:26px;box-shadow:0 0 34px rgba(var(--pg),.85)}
 .pf-wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:80px;z-index:2;display:block}
 .pf-b{position:relative;text-align:center}
 div.pfx .pf-avw{margin:-104px auto 6px;position:relative;z-index:4}
 div.pfx .pf-row .pf{font-size:18px}
 div.pfx .pf-row .pf small{font-size:13px;margin-top:2px;display:block}
+.crm.rect{background:none;border:2px solid #fff;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
 .stg{display:flex;gap:10px;justify-content:center}
 .stg span{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 
@@ -1175,7 +1176,7 @@ function pfHead(U,own,un,st){
   const bg=U.cover?`background-image:url('${E(U.cover)}')`:'';
   const top=own?`<button class="pf-ic" onclick="closeProf()">${IC.back}</button><span style="flex:1"></span><button class="pf-ic" onclick="coverSheet()" style="font-size:19px">🖼</button><button class="pf-ic" onclick="ed()">${IC.pen}</button>`:`<button class="pf-ic" onclick="closeU()">${IC.back}</button><span style="flex:1"></span>`;
   const ph=U.photo?`<img src="${E(U.photo)}" alt="">`:`<span>${E((U.name||'?')[0].toUpperCase())}</span>`;
-  return `<div class="pf-cvr" style="${bg}">${U.cover?'':`<img class="pf-lg" src="${LOGO}" alt="">`}<div class="pf-top ov">${top}</div><svg class="pf-wave" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 30C90 32 130 68 200 70C270 68 310 30 400 26L400 81L0 81Z" fill="var(--pb2)"/><path d="M0 30C90 32 130 68 200 70C270 68 310 30 400 26" fill="none" stroke="var(--pa)" stroke-width="3" style="filter:drop-shadow(0 0 6px var(--pa))"/></svg></div>
+  return `<div class="pf-cvr" style="${bg}">${U.cover?'':`<img class="pf-lg" src="${LOGO}" alt="">`}<div class="pf-top tov">${top}</div><svg class="pf-wave" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 30C90 32 130 68 200 70C270 68 310 30 400 26L400 81L0 81Z" fill="var(--pb2)"/><path d="M0 30C90 32 130 68 200 70C270 68 310 30 400 26" fill="none" stroke="var(--pa)" stroke-width="3" style="filter:drop-shadow(0 0 6px var(--pa))"/></svg></div>
   <div class="pf-b">
     <div class="pf-avw"><div class="pf-ring"${own?' onclick="photoSheet()"':' style="cursor:default"'}>${ph}</div>${own?`<span class="pf-cam" onclick="photoSheet()">${IC.cam}</span>`:''}</div>
     <div class="pf-name">${E(U.name||'')} <span class="pf-vb">✓</span></div>
@@ -1220,19 +1221,19 @@ const lo=()=>signOut(auth);
 const myPic=z=>ME&&ME.photo?`<img src="${E(ME.photo)}" width="${z}" height="${z}" style="display:block;border-radius:50%;object-fit:cover" alt="">`:logo(z);
 function photoSheet(){closeS();sheet(`<b>প্রোফাইল ছবি</b><button class="btn o" onclick="closeS();$('#pf').click()">🖼 গ্যালারি থেকে বেছে নিন</button><button class="btn o" onclick="closeS();$('#pc').click()">📷 সেলফি তুলুন</button>${ME.photo?'<button class="btn o" onclick="rmPhoto()" style="color:var(--dg)">🗑 ছবি সরিয়ে দিন</button>':''}`)}
 function pickProf(e){const f=e.files[0];e.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>openCrop(im,320,async d=>{try{await updateDoc(doc(db,'users',ME.id),{photo:d});toast('প্রোফাইল ছবি আপডেট হয়েছে')}catch(er){toast('ছবি সেভ হয়নি: '+(er.code||''))}});im.onerror=()=>toast('ছবিটি পড়া যায়নি');im.src=r.result};r.readAsDataURL(f)}
-/* ---------- Photo cropper (zoom + drag) ---------- */
+/* ---------- Photo cropper (zoom + drag), square/circle or banner ---------- */
 let CR=null;
-function crClamp(){const c=CR;c.s=Math.max(c.min,Math.min(c.min*4,c.s));c.x=Math.min(0,Math.max(c.V-c.w*c.s,c.x));c.y=Math.min(0,Math.max(c.V-c.h*c.s,c.y))}
+function crClamp(){const c=CR;c.s=Math.max(c.min,Math.min(c.min*4,c.s));c.x=Math.min(0,Math.max(c.V-c.w*c.s,c.x));c.y=Math.min(0,Math.max(c.H-c.h*c.s,c.y))}
 function crDraw(){const c=CR;if(!c)return;crClamp();const el=$('#cri');if(el)el.style.transform=`translate(${c.x}px,${c.y}px) scale(${c.s})`;const z=$('#crz');if(z)z.value=Math.round(c.s/c.min*100)}
 function crZoomAt(ns,cx,cy){const c=CR,t=Math.max(c.min,Math.min(c.min*4,ns)),r=t/c.s;c.x=cx-(cx-c.x)*r;c.y=cy-(cy-c.y)*r;c.s=t;crDraw()}
-function crZoom(v){if(CR)crZoomAt(CR.min*v/100,CR.V/2,CR.V/2)}
+function crZoom(v){if(CR)crZoomAt(CR.min*v/100,CR.V/2,CR.H/2)}
 const crPts=()=>[...CR.p.values()];
 const crDist=()=>{const a=crPts();return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
-function openCrop(im,out,cb){
-  closeCrop();
-  const V=Math.max(200,Math.min(320,Math.floor(Math.min(window.innerWidth,560))-48)),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,min=V/Math.min(w,h);
-  CR={im,w,h,V,min,s:min,x:(V-w*min)/2,y:(V-h*min)/2,out,cb,p:new Map(),d0:0};
-  document.body.insertAdjacentHTML('beforeend',`<div id="crp" class="crp"><b style="font-size:18px">ছবি ঠিক করুন</b><p>দুই আঙুলে জুম করুন, বা নিচের স্লাইডার টানুন। ছবি টেনে যেদিকে ইচ্ছে সরান।</p><div id="crs" class="crs" style="width:${V}px;height:${V}px"><img id="cri" alt="" draggable="false" style="width:${w}px;height:${h}px"><div class="crm"></div></div><input id="crz" type="range" min="100" max="400" value="100" oninput="crZoom(this.value)" style="max-width:${V}px"><div class="crb"><button class="btn" onclick="crSave()">✔ সেভ করুন</button><button class="btn o" onclick="closeCrop()">বাতিল</button></div></div>`);
+function openCrop(im,out,cb,ratio,round,max){
+  ratio=ratio||1;round=round!==false;closeCrop();
+  const V=Math.max(220,Math.min(round?320:340,Math.floor(Math.min(window.innerWidth,560))-48)),H=Math.round(V/ratio),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,min=Math.max(V/w,H/h);
+  CR={im,w,h,V,H,min,s:min,x:(V-w*min)/2,y:(H-h*min)/2,out,cb,max:max||0,p:new Map(),d0:0};
+  document.body.insertAdjacentHTML('beforeend',`<div id="crp" class="crp"><b style="font-size:18px">ছবি ঠিক করুন</b><p>দুই আঙুলে জুম করুন, বা নিচের স্লাইডার টানুন। ছবি টেনে যেদিকে ইচ্ছে সরান।</p><div id="crs" class="crs" style="width:${V}px;height:${H}px"><img id="cri" alt="" draggable="false" style="width:${w}px;height:${h}px"><div class="crm${round?'':' rect'}"></div></div><input id="crz" type="range" min="100" max="400" value="100" oninput="crZoom(this.value)" style="max-width:${V}px"><div class="crb"><button class="btn" onclick="crSave()">✔ সেভ করুন</button><button class="btn o" onclick="closeCrop()">বাতিল</button></div></div>`);
   $('#cri').src=im.src;
   const st=$('#crs');
   st.addEventListener('pointerdown',e=>{try{st.setPointerCapture(e.pointerId)}catch(_){}CR.p.set(e.pointerId,{x:e.clientX,y:e.clientY});if(CR.p.size==2)CR.d0=crDist()});
@@ -1247,9 +1248,10 @@ function openCrop(im,out,cb){
   crDraw();
 }
 function crSave(){
-  const c=CR;if(!c)return;const cv=document.createElement('canvas');cv.width=cv.height=c.out;
-  const sw=c.V/c.s;cv.getContext('2d').drawImage(c.im,-c.x/c.s,-c.y/c.s,sw,sw,0,0,c.out,c.out);
-  const d=cv.toDataURL('image/jpeg',.85),cb=c.cb;closeCrop();cb(d);
+  const c=CR;if(!c)return;const cv=document.createElement('canvas');cv.width=c.out;cv.height=Math.round(c.out*c.H/c.V);
+  cv.getContext('2d').drawImage(c.im,-c.x/c.s,-c.y/c.s,c.V/c.s,c.H/c.s,0,0,cv.width,cv.height);
+  let q=.88,d=cv.toDataURL('image/jpeg',q);while(c.max&&d.length>c.max&&q>.4){q-=.07;d=cv.toDataURL('image/jpeg',q)}
+  const cb=c.cb;closeCrop();cb(d);
 }
 function closeCrop(){const e=$('#crp');if(e)e.remove();CR=null}
 
@@ -1595,7 +1597,7 @@ function svViews(){
   sheet(`<b>👁 যারা দেখেছে (${ids.length})</b>${ids.length?ids.map(u=>`<div class="row">${av(P[u]||{name:nm(u)},40)}<div class="f"><b>${E(nm(u))}</b>${rm[u]?`<div style="font-size:20px;word-break:break-all">${rm[u].join('')}</div>`:''}</div></div>`).join(''):'<p class="em">এখনো কেউ দেখেনি</p>'}<button class="btn o" onclick="closeS()">বন্ধ করুন</button>`);
 }
 function coverSheet(){closeS();sheet(`<b>কভার / ওয়ালপেপার</b><button class="btn o" onclick="closeS();$('#pcv').click()">🖼 গ্যালারি থেকে বেছে নিন</button>${ME.cover?'<button class="btn o" onclick="rmCover()" style="color:var(--dg)">🗑 কভার সরিয়ে দিন</button>':''}<button class="btn o" onclick="closeS()">বাতিল</button>`)}
-function pickCover(e){const f=e.files[0];e.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const M=800,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.72,d=c.toDataURL('image/jpeg',q);while(d.length>450000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}try{await updateDoc(doc(db,'users',ME.id),{cover:d});ME.cover=d;toast('কভার আপডেট হয়েছে');if(scr=='profile')render()}catch(er){toast('কভার সেভ হয়নি: '+(er.code||''))}};im.onerror=()=>toast('ছবিটি পড়া যায়নি');im.src=r.result};r.readAsDataURL(f)}
+function pickCover(e){const f=e.files[0];e.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>openCrop(im,1080,async d=>{try{await updateDoc(doc(db,'users',ME.id),{cover:d});ME.cover=d;toast('কভার আপডেট হয়েছে');if(scr=='profile')render()}catch(er){toast('কভার সেভ হয়নি: '+(er.code||''))}},1.3,false,520000);im.onerror=()=>toast('ছবিটি পড়া যায়নি');im.src=r.result};r.readAsDataURL(f)}
 async function rmCover(){closeS();try{await updateDoc(doc(db,'users',ME.id),{cover:''});ME.cover='';toast('কভার সরানো হয়েছে');if(scr=='profile')render()}catch(er){toast('হয়নি: '+(er.code||''))}}
 async function rmPhoto(){closeS();try{await updateDoc(doc(db,'users',ME.id),{photo:''});toast('ছবি সরানো হয়েছে')}catch(er){toast('হয়নি: '+(er.code||''))}}
 
