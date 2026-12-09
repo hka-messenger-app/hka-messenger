@@ -402,6 +402,7 @@ select{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--
 .pch .mu{color:#3d5086!important;font-size:13px!important}
 .pcm{border:0;background:0;font-size:24px;color:#3d5086;cursor:pointer;padding:0 6px}
 .pcc{padding:0 16px 12px;font-size:17px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:#0b1f55}
+.pcc.big{font-size:21px;line-height:1.6;padding:8px 18px 18px}
 .pci{min-height:120px;display:grid;place-items:center;background:rgba(0,0,0,.08)}
 .pci img{width:100%;display:block;max-height:75vh;object-fit:cover}
 .pcl{font-size:14px;color:#3d5086}
@@ -420,6 +421,19 @@ select{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--
 .pyc b{cursor:pointer}
 .pcm2{color:#3d5086}
 .pc + .pc{margin-top:0}
+/* ---------- Profile: cover with wave edge ---------- */
+div.pfx{background:var(--pb2)}
+div.pfx::before,div.pfx::after{display:none}
+.pf-cvr{position:relative;height:310px;background-color:var(--pb3);background-size:cover;background-position:center top;background-image:radial-gradient(circle at 30% 30%,rgba(var(--pg),.55),transparent 60%),linear-gradient(180deg,var(--pb3),var(--pb2))}
+.pf-cvr::before{content:"";position:absolute;inset:0 0 auto 0;height:110px;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent);z-index:1;pointer-events:none}
+.pf-top.ov{position:absolute;top:0;left:0;right:0;z-index:3;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.pf-top.ov .pf-ic{background:rgba(0,0,0,.42);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.pf-lg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:112px;height:112px;border-radius:26px;box-shadow:0 0 34px rgba(var(--pg),.85)}
+.pf-wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:80px;z-index:2;display:block}
+.pf-b{position:relative;text-align:center}
+div.pfx .pf-avw{margin:-104px auto 6px;position:relative;z-index:4}
+div.pfx .pf-row .pf{font-size:18px}
+div.pfx .pf-row .pf small{font-size:13px;margin-top:2px;display:block}
 .stg{display:flex;gap:10px;justify-content:center}
 .stg span{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 
@@ -601,7 +615,7 @@ function setTheme(k){TH=k;try{localStorage.setItem(PK('hka_th'),k)}catch(e){}if(
 let LG='bn';try{LG=localStorage.getItem('hka_l')=='en'?'en':'bn'}catch(e){}
 document.documentElement.lang=LG;
 const DICT=[["This account already exists", "এই অ্যাকাউন্ট আগে থেকেই আছে"], ["Wrong email/mobile or password", "ইমেইল/মোবাইল বা পাসওয়ার্ড ভুল"], ["Wrong password", "পাসওয়ার্ড ভুল"], ["Account not found", "অ্যাকাউন্ট পাওয়া যায়নি"], ["Password must be at least 6 characters", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষর"], ["Enter a valid email", "সঠিক ইমেইল দিন"], ["No internet connection", "ইন্টারনেট নেই"], ["Too many attempts, try again later", "অনেকবার চেষ্টা হয়েছে, একটু পরে করুন"], ["Together, everywhere.", "সবার সাথে, সব জায়গায়।"], ["Create a new account", "নতুন অ্যাকাউন্ট খুলুন"], ["Welcome back! 💙", "আবার স্বাগতম! 💙"], ["Log in", "লগইন"], ["Sign up", "সাইন আপ"], ["Full name", "পুরো নাম"], ["Email or mobile number (01XXXXXXXXX)", "ইমেইল বা মোবাইল নম্বর (01XXXXXXXXX)"], ["Password", "পাসওয়ার্ড"], ["Confirm password", "পাসওয়ার্ড আবার"], ["Create account", "অ্যাকাউন্ট তৈরি করুন"], ["Forgot password?", "পাসওয়ার্ড ভুলে গেছেন?"], ["Enter your name", "নাম লিখুন"], ["Enter a valid email or mobile number", "সঠিক ইমেইল বা মোবাইল নম্বর দিন"], ["Passwords do not match", "পাসওয়ার্ড দুটি মেলেনি"], ["Enter email/mobile and password", "ইমেইল/মোবাইল ও পাসওয়ার্ড দিন"], ["Enter your email in the field above", "ওপরের ঘরে আপনার ইমেইল লিখুন"], ["Reset link sent to your email", "রিসেট লিংক ইমেইলে পাঠানো হয়েছে"], ["Profile was not created, please log in again", "প্রোফাইল তৈরি হয়নি, আবার লগইন করুন"], ["Database permission problem", "ডেটাবেস অনুমতি সমস্যা"], ["New message", "নতুন মেসেজ"], ["No new notifications", "কোনো নতুন নোটিফিকেশন নেই"], ["User", "ব্যবহারকারী"], ["Chat", "চ্যাট"], ["Add", "যুক্ত করুন"], ["No one found", "কাউকে পাওয়া যায়নি"], ["No friends yet. Search above.", "এখনো কোনো বন্ধু নেই। ওপরে খুঁজুন।"], ["Name or user ID (HKA123456)", "নাম বা ইউজার আইডি (HKA123456)"], ["Friends' stories will appear here", "বন্ধুদের স্টোরি এখানে দেখা যাবে"], ["Audio calls are coming soon", "অডিও কল শীঘ্রই আসছে"], ["Video calls are coming soon", "ভিডিও কল শীঘ্রই আসছে"], ["User not found", "ব্যবহারকারী পাওয়া যায়নি"], ["Send the first message 👋", "প্রথম মেসেজ পাঠান 👋"], ["Blue Theme ›", "ব্লু থিম ›"], ["Blue Theme", "ব্লু থিম"], ["Blue theme is active", "Blue Theme সক্রিয় আছে"], ["Firebase Cloud Sync is on", "Firebase Cloud Sync চালু"], ["Copied", "কপি হয়েছে"], ["Edit profile", "প্রোফাইল এডিট"], ["📷 Change profile photo", "📷 প্রোফাইল ছবি পরিবর্তন"], ["Name", "নাম"], ["Bio", "বায়ো"], ["Save", "সংরক্ষণ"], ["Name cannot be empty", "নাম খালি রাখা যাবে না"], ["Profile updated", "প্রোফাইল আপডেট হয়েছে"], ["Profile photo", "প্রোফাইল ছবি"], ["🖼 Choose from gallery", "🖼 গ্যালারি থেকে বেছে নিন"], ["📷 Take a selfie", "📷 সেলফি তুলুন"], ["🗑 Remove photo", "🗑 ছবি সরিয়ে দিন"], ["Profile photo updated", "প্রোফাইল ছবি আপডেট হয়েছে"], ["Could not read the image", "ছবিটি পড়া যায়নি"], ["Photo removed", "ছবি সরানো হয়েছে"], ["Choose language", "ভাষা বেছে নিন"], ["Language changed", "ভাষা পরিবর্তন হয়েছে"], ["🔐 Admin verification", "🔐 অ্যাডমিন যাচাই"], ["First time: create an admin password (6+ characters)", "প্রথমবার: একটা অ্যাডমিন পাসওয়ার্ড বানান (৬+ অক্ষর)"], ["Admin password", "অ্যাডমিন পাসওয়ার্ড"], ["New password", "নতুন পাসওয়ার্ড"], ["Unlock", "আনলক"], ["Set", "সেট করুন"], ["👆 Fingerprint / Face lock", "👆 ফিঙ্গারপ্রিন্ট / ফেস লক"], ["At least 6 characters", "কমপক্ষে ৬ অক্ষর"], ["Wrong password", "ভুল পাসওয়ার্ড"], ["Fingerprint/Face lock enabled", "ফিঙ্গারপ্রিন্ট/ফেস লক চালু হয়েছে"], ["Could not enable on this phone", "এই ফোনে চালু করা যায়নি"], ["Verification failed, use your password", "যাচাই হয়নি, পাসওয়ার্ড ব্যবহার করুন"], ["⛔ Permanently suspended", "⛔ স্থায়ী বন্ধ"], ["✅ Active", "✅ সক্রিয়"], ["Admin Panel", "অ্যাডমিন প্যানেল"], ["🔒 Lock", "🔒 লক"], ["Total users", "মোট ব্যবহারকারী"], ["Suspended accounts", "বন্ধ অ্যাকাউন্ট"], ["Reports", "রিপোর্ট"], ["Suspend", "বন্ধ"], ["Dismiss", "খারিজ"], ["No reports", "কোনো রিপোর্ট নেই"], ["Users", "ব্যবহারকারীরা"], ["Activate", "সক্রিয়"], ["Temporary suspend", "সাময়িক বন্ধ"], ["How long to suspend?", "কতক্ষণের জন্য বন্ধ করবেন?"], ["1 hour", "১ ঘণ্টা"], ["6 hours", "৬ ঘণ্টা"], ["24 hours", "২৪ ঘণ্টা"], ["7 days", "৭ দিন"], ["Permanent", "স্থায়ী"], ["Account suspended", "অ্যাকাউন্ট বন্ধ করা হয়েছে"], ["Account activated", "অ্যাকাউন্ট সক্রিয় করা হয়েছে"], ["Reason for report", "রিপোর্টের কারণ"], ["Spam", "স্প্যাম"], ["Inappropriate behavior", "অশালীন আচরণ"], ["Fake account", "ভুয়া অ্যাকাউন্ট"], ["Report sent", "রিপোর্ট পাঠানো হয়েছে"], ["🖼 Photo from gallery", "🖼 গ্যালারি থেকে ছবি"], ["📷 Camera", "📷 ক্যামেরা"], ["🎤 Voice message", "🎤 ভয়েস মেসেজ"], ["📷 Photo", "📷 ছবি"], ["Tap to record, tap again to stop (max 1 minute)", "চাপুন, শেষ হলে আবার চাপুন (সর্বোচ্চ ১ মিনিট)"], ["Cancel", "বাতিল"], ["Microphone did not start. Please allow permission", "মাইক্রোফোন চালু হয়নি। অনুমতি দিন"], ["Voice message is too large", "ভয়েস বড় হয়ে গেছে"], ["Chats", "চ্যাট"], ["People", "বন্ধুরা"], ["Stories", "স্টোরি"], ["Settings", "সেটিংস"], ["Search chats...", "চ্যাট খুঁজুন..."], ["No Chats Yet", "এখনো কোনো চ্যাট নেই"], ["Start a new conversation with your friends", "বন্ধুদের সাথে নতুন কথোপকথন শুরু করুন"], ["New Message", "নতুন মেসেজ"], ["Type a message...", "মেসেজ লিখুন..."], ["Online", "অনলাইন"], ["App Settings", "অ্যাপ সেটিংস"], ["Dark Mode", "ডার্ক মোড"], ["Language", "ভাষা"], ["Chat Theme", "চ্যাট থিম"], ["Privacy", "প্রাইভেসি"], ["Account & Profile Edit", "অ্যাকাউন্ট ও প্রোফাইল এডিট"], ["Last Seen & Online", "সর্বশেষ দেখা ও অনলাইন"], ["Other", "অন্যান্য"], ["Share HKA Connect", "HKA Connect শেয়ার করুন"], ["About", "সম্পর্কে"], ["Log Out", "লগ আউট"], ["User ID", "ইউজার আইডি"], ["Email / Mobile", "ইমেইল / মোবাইল"], ["Account Settings", "অ্যাকাউন্ট সেটিংস"], ["Privacy & Security", "প্রাইভেসি ও নিরাপত্তা"], ["Notifications", "নোটিফিকেশন"], ["Chat Appearance", "চ্যাটের চেহারা"], ["Data & Storage", "ডেটা ও স্টোরেজ"], ["Help & Support", "সাহায্য ও সহায়তা"], ["About HKA Connect", "HKA Connect সম্পর্কে"], ["No Stories Yet", "এখনো কোনো স্টোরি নেই"], ["Last Seen: Everyone", "সর্বশেষ দেখা: সবাই"], ["Friend requests", "বন্ধুর অনুরোধ"], ["Accept", "গ্রহণ"], ["Decline", "বাতিল"], ["Requested", "পাঠানো হয়েছে"], ["Report", "রিপোর্ট করুন"], ["Remove friend", "বন্ধু তালিকা থেকে সরান"], ["Friend request sent", "অনুরোধ পাঠানো হয়েছে"], ["You are now friends", "বন্ধু হয়েছেন"], ["Removed from friends", "বন্ধু তালিকা থেকে সরানো হয়েছে"], ["Close new account creation", "নতুন অ্যাকাউন্ট খোলা বন্ধ"], ["When on, no one can create a new account", "চালু করলে কেউ নতুন অ্যাকাউন্ট খুলতে পারবে না"], ["New account creation is closed", "নতুন অ্যাকাউন্ট খোলা বন্ধ করা হয়েছে"], ["New account creation is open", "নতুন অ্যাকাউন্ট খোলা চালু করা হয়েছে"], ["New account creation is currently closed", "নতুন অ্যাকাউন্ট খোলা বন্ধ আছে"], ["Red Theme ›", "রেড থিম ›"], ["Red Theme", "রেড থিম"], ["Pink Theme ›", "পিংক থিম ›"], ["Pink Theme", "পিংক থিম"], ["Theme changed", "থিম পরিবর্তন হয়েছে"], ["Choose chat theme", "চ্যাট থিম বেছে নিন"], ["Custom photo", "কাস্টম ছবি"], ["🖼 Choose your own photo from gallery", "🖼 গ্যালারি থেকে নিজের ছবি বেছে নিন"], ["Custom theme set", "কাস্টম থিম সেট হয়েছে"], ["Photo not saved, too large", "ছবি সেভ হয়নি, সাইজ বড়"], ["Change password", "পাসওয়ার্ড পরিবর্তন"], ["Current password", "বর্তমান পাসওয়ার্ড"], ["New password (at least 6 characters)", "নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"], ["New password again", "নতুন পাসওয়ার্ড আবার"], ["Enter current password", "বর্তমান পাসওয়ার্ড লিখুন"], ["Password changed", "পাসওয়ার্ড পরিবর্তন হয়েছে"], ["Current password is wrong", "বর্তমান পাসওয়ার্ড ভুল"], ["Small", "ছোট"], ["Medium", "মাঝারি"], ["Large", "বড়"], ["Text size", "লেখার সাইজ"], ["Text size changed", "লেখার সাইজ বদলানো হয়েছে"], ["Others will see your last seen time", "অন্যরা আপনার শেষ দেখার সময় দেখতে পাবে"], ["Blocked Users", "ব্লক করা ইউজার"], ["No one is blocked", "কেউ ব্লক করা নেই"], ["Unblock", "আনব্লক"], ["Unblocked", "আনব্লক করা হয়েছে"], ["Blocked", "ব্লক করা হয়েছে"], ["Unblock option", "✅ আনব্লক করুন"], ["Block option", "🚫 ব্লক করুন"], ["Unmute option", "🔔 সরব করুন"], ["Mute option", "🔕 নিঃশব্দ করুন"], ["Unmuted", "সরব করা হয়েছে"], ["Muted", "নিঃশব্দ করা হয়েছে"], ["Starred messages menu", "⭐ স্টার করা মেসেজ"], ["Unstar option", "⭐ স্টার বাতিল করুন"], ["Star option", "☆ স্টার করুন"], ["Forward option", "↪️ ফরওয়ার্ড করুন"], ["Starred messages", "স্টার করা মেসেজ"], ["deleted placeholder", "(মুছে ফেলা হয়েছে)"], ["No starred messages", "কোনো স্টার করা মেসেজ নেই"], ["Forward", "ফরওয়ার্ড করুন"], ["No friends", "কোনো বন্ধু নেই"], ["Forwarded", "ফরওয়ার্ড হয়েছে"], ["Can not send messages to a blocked user", "ব্লক করা থাকলে মেসেজ পাঠানো যাবে না"], ["Typing...", "টাইপ করছে..."], ["New group", "নতুন গ্রুপ"], ["Create a new group", "নতুন গ্রুপ তৈরি করুন"], ["Group name", "গ্রুপের নাম"], ["Enter the group name", "গ্রুপের নাম দিন"], ["Group photo (optional)", "গ্রুপ ছবি (ঐচ্ছিক)"], ["Add friends first", "আগে বন্ধু যুক্ত করুন"], ["Create", "তৈরি করুন"], ["Choose at least 1 friend", "কমপক্ষে ১ জন বন্ধু বেছে নিন"], ["Group created", "গ্রুপ তৈরি হয়েছে"], ["Members", "সদস্যরা"], ["Remove", "বাদ দিন"], ["Add member", "সদস্য যোগ করুন"], ["No one to add", "যোগ করার মতো কেউ নেই"], ["Added", "যুক্ত করা হয়েছে"], ["Go back", "ফিরে যান"], ["Leave group", "গ্রুপ ছাড়ুন"], ["Leave this group?", "গ্রুপ ছাড়তে চান?"], ["Edit group", "গ্রুপ এডিট"], ["Change photo", "ছবি পরিবর্তন"], ["Changed", "পরিবর্তন হয়েছে"], ["🗑 Delete message", "🗑 মেসেজ মুছে ফেলুন"], ["This message was deleted", "মেসেজটি মুছে ফেলা হয়েছে"], ["🗑 Remove chat", "🗑 চ্যাট রিমুভ করুন"], ["Chat removed", "চ্যাট সরানো হয়েছে"]],PRE=[["আপনি: ", "You: "], ["সমস্যা: ", "Problem: "], ["সার্চ হয়নি: ", "Search failed: "], ["যুক্ত হয়নি: ", "Could not add: "], ["চ্যাট খোলা যায়নি: ", "Could not open chat: "], ["পাঠানো যায়নি: ", "Could not send: "], ["সংরক্ষণ হয়নি: ", "Could not save: "], ["ছবি সেভ হয়নি: ", "Could not save photo: "], ["হয়নি: ", "Failed: "], ["লোড হয়নি: ", "Could not load: "], ["রিপোর্ট হয়নি: ", "Report failed: "], ["রিপোর্টকারী: ", "Reported by: "]];
-DICT.push(["Feed","ফিড"],["Your story","আপনার স্টোরি"],["Seen","দেখেছে"],["Typing...","টাইপ করছে..."],["Profile","প্রোফাইল"],["Personal details","ব্যক্তিগত তথ্য"],["Add location","ঠিকানা যোগ করুন"],["Add birthday","জন্মতারিখ যোগ করুন"],["Add relationship status","সম্পর্কের অবস্থা যোগ করুন"],["Add education","শিক্ষা যোগ করুন"],["Settings & Privacy","সেটিংস ও প্রাইভেসি"],["Version 2.0","সংস্করণ 2.0"],["Your note","আপনার নোট"],["Add note...","নোট লিখুন..."],["What's on your mind?","মনে কী চলছে?"],["Share note","নোট শেয়ার করুন"],["Delete note","নোট মুছুন"],["Note cannot be empty","নোট খালি রাখা যাবে না"],["Note shared","নোট শেয়ার হয়েছে"],["Note deleted","নোট মুছে ফেলা হয়েছে"],["Friends can see it for 24 hours","বন্ধুরা ২৪ ঘণ্টা পর্যন্ত দেখতে পাবে"],["Send message","মেসেজ করুন"]);
+DICT.push(["About you","আপনার সম্পর্কে"],["Your location","আপনার ঠিকানা"],["Your birthday","আপনার জন্মতারিখ"],["Your relationship status","আপনার সম্পর্কের অবস্থা"],["Your education","আপনার শিক্ষা"],["Location","ঠিকানা"],["Birthday","জন্মতারিখ"],["Relationship","সম্পর্ক"],["Education","শিক্ষা"],["Feed","ফিড"],["Your story","আপনার স্টোরি"],["Seen","দেখেছে"],["Typing...","টাইপ করছে..."],["Profile","প্রোফাইল"],["Personal details","ব্যক্তিগত তথ্য"],["Add location","ঠিকানা যোগ করুন"],["Add birthday","জন্মতারিখ যোগ করুন"],["Add relationship status","সম্পর্কের অবস্থা যোগ করুন"],["Add education","শিক্ষা যোগ করুন"],["Settings & Privacy","সেটিংস ও প্রাইভেসি"],["Version 2.0","সংস্করণ 2.0"],["Your note","আপনার নোট"],["Add note...","নোট লিখুন..."],["What's on your mind?","মনে কী চলছে?"],["Share note","নোট শেয়ার করুন"],["Delete note","নোট মুছুন"],["Note cannot be empty","নোট খালি রাখা যাবে না"],["Note shared","নোট শেয়ার হয়েছে"],["Note deleted","নোট মুছে ফেলা হয়েছে"],["Friends can see it for 24 hours","বন্ধুরা ২৪ ঘণ্টা পর্যন্ত দেখতে পাবে"],["Send message","মেসেজ করুন"]);
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),toEn={},toBn={};
 DICT.forEach(([e,b])=>{if(!has(toEn,b))toEn[b]=e;if(!has(toBn,e))toBn[e]=b});
 const rp=(s,k,v)=>s.replace(k,()=>v);
@@ -1157,38 +1171,31 @@ const PFI={
 };
 const bdF=v=>{if(!v)return'';const d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString(LG=='en'?'en-GB':'bn-BD',{day:'numeric',month:'long',year:'numeric'})};
 const unF=()=>{const u=String(ME.name||'').trim().toLowerCase().replace(/\s+/g,'_');return '@'+(/^[a-z0-9_.]{2,}$/.test(u)?u:String(ME.hkaId||'hka').toLowerCase())};
+function pfHead(U,own,un,st){
+  const bg=U.cover?`background-image:url('${E(U.cover)}')`:'';
+  const top=own?`<button class="pf-ic" onclick="closeProf()">${IC.back}</button><span style="flex:1"></span><button class="pf-ic" onclick="coverSheet()" style="font-size:19px">🖼</button><button class="pf-ic" onclick="ed()">${IC.pen}</button>`:`<button class="pf-ic" onclick="closeU()">${IC.back}</button><span style="flex:1"></span>`;
+  const ph=U.photo?`<img src="${E(U.photo)}" alt="">`:`<span>${E((U.name||'?')[0].toUpperCase())}</span>`;
+  return `<div class="pf-cvr" style="${bg}">${U.cover?'':`<img class="pf-lg" src="${LOGO}" alt="">`}<div class="pf-top ov">${top}</div><svg class="pf-wave" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 30C90 32 130 68 200 70C270 68 310 30 400 26L400 81L0 81Z" fill="var(--pb2)"/><path d="M0 30C90 32 130 68 200 70C270 68 310 30 400 26" fill="none" stroke="var(--pa)" stroke-width="3" style="filter:drop-shadow(0 0 6px var(--pa))"/></svg></div>
+  <div class="pf-b">
+    <div class="pf-avw"><div class="pf-ring"${own?' onclick="photoSheet()"':' style="cursor:default"'}>${ph}</div>${own?`<span class="pf-cam" onclick="photoSheet()">${IC.cam}</span>`:''}</div>
+    <div class="pf-name">${E(U.name||'')} <span class="pf-vb">✓</span></div>
+    <div class="pf-un">${E(un)}</div>
+    <div class="pf-fc">👥 ${(U.friends||[]).length}${LG=='en'?' friends':' জন বন্ধু'}</div>
+    ${st?`<div class="pf-st"${online(U)?'':' style="color:#8fb0e6"'}>${E(st)}</div>`:''}
+    <div class="pf-dv"><i></i>★<i></i></div>
+    ${own?`<div class="pf-bio" onclick="bioSheet()" style="cursor:pointer"><span${U.bio?'':' style="opacity:.6"'}>${U.bio?E(U.bio)+' ♡':'বায়ো লিখুন...'}</span><button>${IC.pen}</button></div>`:(U.bio?`<div class="pf-bio"><span>${E(U.bio)} ♡</span></div>`:'')}
+  </div>`;
+}
 const profV=()=>{
-  const row=(ic,txt,empty,fn)=>`<div class="pf-row${empty?' em2':''}" onclick="${fn||'ed()'}"><span class="pi">${ic}</span><span class="pf">${E(txt)}</span><span class="pe">›</span></div>`;
+  const row=(ic,txt,empty,sub)=>`<div class="pf-row${empty?' em2':''}" onclick="ed()"><span class="pi">${ic}</span><span class="pf">${E(txt)}${sub?`<small>${sub}</small>`:''}</span><span class="pe">›</span></div>`;
   const set=(ic,t,fn)=>`<div class="pf-row" onclick="${fn}"><span class="pi">${ic}</span><span class="pf">${t}</span><span class="pe">›</span></div>`;
   return `<div class="pfx">
-  ${ME.cover?`<div class="pf-cv" style="background-image:url('${E(ME.cover)}')"></div>`:''}
-  <div class="pf-top">
-    <button class="pf-ic" onclick="closeProf()">${IC.back}</button>
-    <span style="flex:1"></span>
-    <button class="pf-ic" onclick="coverSheet()" style="font-size:19px">🖼</button>
-    <button class="pf-ic" onclick="ed()">${IC.pen}</button>
-  </div>
-  <div class="pf-hd">
-    <span class="pf-lan" style="left:6%">🏮</span><span class="pf-lan" style="right:6%;animation-delay:-2s">🏮</span>
-    <div class="pf-crown">👑</div>
-    <div class="pf-t"><span class="pf-h">HKA</span><span class="pf-c">Connect</span></div>
-    <div class="pf-sw"></div>
-    <div class="pf-tag">— Chat • Connect • Be Together —</div>
-    <div class="pf-avw">
-      <div class="pf-ring" onclick="photoSheet()">${ME.photo?`<img src="${E(ME.photo)}" alt="">`:`<span>${E((ME.name||'?')[0].toUpperCase())}</span>`}</div>
-      <span class="pf-cam" onclick="photoSheet()">${IC.cam}</span>
-    </div>
-    <div class="pf-name">${E(ME.name)} <span class="pf-vb">✓</span></div>
-    <div class="pf-un">${E(unF())}</div>
-    <div class="pf-fc">👥 ${(ME.friends||[]).length}${LG=='en'?' friends':' জন বন্ধু'}</div>
-    <div class="pf-dv"><i></i>★<i></i></div>
-    <div class="pf-bio" onclick="bioSheet()" style="cursor:pointer"><span${ME.bio?'':' style="opacity:.6"'}>${ME.bio?E(ME.bio)+' ♡':'বায়ো লিখুন...'}</span><button>${IC.pen}</button></div>
-  </div>
-  ${row(PFI.user,'Personal details',0)}
-  ${row(PFI.pin,ME.location||'Add location',!ME.location)}
-  ${row(PFI.cal,bdF(ME.birthday)||'Add birthday',!ME.birthday)}
-  ${row(PFI.heart,ME.relation||'Add relationship status',!ME.relation)}
-  ${row(PFI.cap,ME.education||'Add education',!ME.education)}
+  ${pfHead(ME,1,unF(),'')}
+  ${row(PFI.user,'Personal details',0,'About you')}
+  ${ME.location?row(PFI.pin,ME.location,0,'Location'):row(PFI.pin,'Add location',1,'Your location')}
+  ${ME.birthday?row(PFI.cal,bdF(ME.birthday),0,'Birthday'):row(PFI.cal,'Add birthday',1,'Your birthday')}
+  ${ME.relation?row(PFI.heart,ME.relation,0,'Relationship'):row(PFI.heart,'Add relationship status',1,'Your relationship status')}
+  ${ME.education?row(PFI.cap,ME.education,0,'Education'):row(PFI.cap,'Add education',1,'Your education')}
   <div class="pf-sec">Settings & Privacy</div>
   <div class="pf-row" onclick="cp('${E(ME.hkaId)}')"><span class="pi">${IC.phone}</span><span class="pf"><small>User ID</small>${E(ME.hkaId)}</span><span class="pi" style="width:24px">${IC.copy}</span></div>
   <div class="pf-row" onclick="cp('${E(contact())}')"><span class="pi">${IC.mail}</span><span class="pf"><small>Email / Mobile</small>${E(contact())}</span><span class="pi" style="width:24px">${IC.copy}</span></div>
@@ -1252,33 +1259,16 @@ async function bioSave(){const b=$('#bio1').value.trim();try{await updateDoc(doc
 function upHtml(U){
   const f=(ME.friends||[]).includes(U.id),inc=(ME.friendReq||[]).includes(U.id),sent=(ME.friendSent||[]).includes(U.id);
   const un=(()=>{const u=String(U.name||'').trim().toLowerCase().replace(/\s+/g,'_');return '@'+(/^[a-z0-9_.]{2,}$/.test(u)?u:String(U.hkaId||'hka').toLowerCase())})();
-  const row=(ic,t)=>`<div class="pf-row" style="cursor:default"><span class="pi">${ic}</span><span class="pf">${E(t)}</span></div>`;
+  const row=(ic,t,sub)=>`<div class="pf-row" style="cursor:default"><span class="pi">${ic}</span><span class="pf">${E(t)}${sub?`<small>${sub}</small>`:''}</span></div>`;
   const st=online(U)?'● Online':U.hideLastSeen?'':'Last seen '+T(U.lastSeen);
   let info;
-  if(f){const r=[U.location&&row(PFI.pin,U.location),U.birthday&&row(PFI.cal,bdF(U.birthday)),U.relation&&row(PFI.heart,U.relation),U.education&&row(PFI.cap,U.education)].filter(Boolean);info=r.length?r.join(''):'<p class="pf-lock">কোনো তথ্য যোগ করা হয়নি</p>'}
+  if(f){const r=[U.location&&row(PFI.pin,U.location,'Location'),U.birthday&&row(PFI.cal,bdF(U.birthday),'Birthday'),U.relation&&row(PFI.heart,U.relation,'Relationship'),U.education&&row(PFI.cap,U.education,'Education')].filter(Boolean);info=r.length?r.join(''):'<p class="pf-lock">কোনো তথ্য যোগ করা হয়নি</p>'}
   else info='<p class="pf-lock">🔒 বন্ধু হলে বাকি তথ্য দেখতে পাবেন</p>';
   const act=f?`<button class="pf-out" onclick="closeU();openChat('${U.id}')">${IC.chat} মেসেজ করুন</button>`
     :inc?`<button class="pf-out" onclick="upAct('acceptReq','${U.id}')">বন্ধুর অনুরোধ গ্রহণ করুন</button>`
     :sent?`<button class="pf-out" onclick="upAct('cancelReq','${U.id}')">অনুরোধ বাতিল করুন</button>`
     :`<button class="pf-out" onclick="upAct('sendReq','${U.id}')">বন্ধু হিসেবে যুক্ত করুন</button>`;
-  return `${U.cover?`<div class="pf-cv" style="background-image:url('${E(U.cover)}')"></div>`:''}
-  <div class="pf-top"><button class="pf-ic" onclick="closeU()">${IC.back}</button><span style="flex:1"></span></div>
-  <div class="pf-hd">
-    <span class="pf-lan" style="left:6%">🏮</span><span class="pf-lan" style="right:6%;animation-delay:-2s">🏮</span>
-    <div class="pf-crown">👑</div>
-    <div class="pf-t"><span class="pf-h">HKA</span><span class="pf-c">Connect</span></div>
-    <div class="pf-sw"></div>
-    <div class="pf-tag">— Chat • Connect • Be Together —</div>
-    <div class="pf-avw">
-      <div class="pf-ring" style="cursor:default">${U.photo?`<img src="${E(U.photo)}" alt="">`:`<span>${E((U.name||'?')[0].toUpperCase())}</span>`}</div>
-    </div>
-    <div class="pf-name">${E(U.name||'')} <span class="pf-vb">✓</span></div>
-    <div class="pf-un">${E(un)}</div>
-    <div class="pf-fc">👥 ${(U.friends||[]).length}${LG=='en'?' friends':' জন বন্ধু'}</div>
-    ${st?`<div class="pf-st"${online(U)?'':' style="color:#8fb0e6"'}>${E(st)}</div>`:''}
-    <div class="pf-dv"><i></i>★<i></i></div>
-    ${U.bio?`<div class="pf-bio"><span>${E(U.bio)} ♡</span></div>`:''}
-  </div>
+  return `${pfHead(U,0,un,st)}
   ${info}
   <div class="pf-row" onclick="cp('${E(U.hkaId||'')}')"><span class="pi">${IC.phone}</span><span class="pf"><small>User ID</small>${E(U.hkaId||'')}</span><span class="pi" style="width:24px">${IC.copy}</span></div>
   ${act}`;
@@ -1357,13 +1347,13 @@ function feedListen(){
 function feedEnter(){if(!ME)return;if(FEEDK!=[ME.id,...(ME.friends||[])].slice(0,31).join(','))feedListen()}
 function feedHtml(){
   const now=Date.now(),list=FEED.filter(x=>now-x.t<6048e5);
-  if(!list.length)return '<p class="em">এখনো কোনো পোস্ট নেই। প্রথম ছবি পোস্ট করুন! 📷</p>';
+  if(!list.length)return '<p class="em">এখনো কোনো পোস্ট নেই। প্রথম পোস্ট করুন! 📷</p>';
   return list.map(x=>{
     const own=x.owner==ME.id,p=own?ME:(P[x.owner]||{name:x.name||''}),lk=x.likes||[];
-    return `<div class="pc"><div class="pch"><span onclick="openU('${x.owner}')" style="cursor:pointer">${av(p,42)}</span><div class="f" style="flex:1;min-width:0"><b>${E(p.name||x.name||'')}</b><div class="mu" style="font-size:12px">${T(x.t)} · 🌐</div></div>${own?`<button class="pcm" onclick="postMenu('${x.id}')">⋯</button>`:''}</div>${x.cap?`<div class="pcc">${E(x.cap)}</div>`:''}<div class="pci" data-pid="${x.id}"><span class="pcl">ছবি লোড হচ্ছে...</span></div><div class="pca"><b class="${lk.includes(ME.id)?'lk':''}" onclick="postLike('${x.id}')">❤️ ${lk.length||''} <small>Like</small></b><b onclick="postCm('${x.id}')">💬 ${x.cc||''} <small>Comment</small></b></div></div>`;
+    return `<div class="pc"><div class="pch"><span onclick="openU('${x.owner}')" style="cursor:pointer">${av(p,42)}</span><div class="f" style="flex:1;min-width:0"><b>${E(p.name||x.name||'')}</b><div class="mu" style="font-size:12px">${T(x.t)} · 🌐</div></div>${own?`<button class="pcm" onclick="postMenu('${x.id}')">⋯</button>`:''}</div>${x.cap?`<div class="pcc${x.img===false?' big':''}">${E(x.cap)}</div>`:''}${x.img===false?'':`<div class="pci" data-pid="${x.id}"><span class="pcl">ছবি লোড হচ্ছে...</span></div>`}<div class="pca"><b class="${lk.includes(ME.id)?'lk':''}" onclick="postLike('${x.id}')">❤️ ${lk.length||''} <small>Like</small></b><b onclick="postCm('${x.id}')">💬 ${x.cc||''} <small>Comment</small></b></div></div>`;
   }).join('');
 }
-const feedV=()=>{setTimeout(feedImgs,40);return `<div class="bar"><h1>Feed</h1></div><div style="padding:0 14px 10px"><button class="btn" onclick="postNew()">📷 ছবি পোস্ট করুন</button></div><div id="fd">${feedHtml()}</div>`};
+const feedV=()=>{setTimeout(feedImgs,40);return `<div class="bar"><h1>Feed</h1></div><div style="padding:0 14px 10px"><button class="btn" onclick="postNew()">➕ নতুন পোস্ট</button></div><div id="fd">${feedHtml()}</div>`};
 function feedDraw(){const f=$('#fd');if(f){f.innerHTML=feedHtml();feedImgs()}}
 let FIO=null;
 function feedImgs(){
@@ -1383,7 +1373,17 @@ function feedImgs(){
 function postZoom(id){if(PIC[id])sheet(`<img src="${PIC[id]}" style="width:100%;border-radius:12px"><button class="btn o" onclick="closeS()">বন্ধ করুন</button>`)}
 function pEnc(im){for(const M of [1080,900,720,540,420])for(const q of [.82,.7,.58,.45,.35]){const k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<=220000)return d}return ''}
 let PTMP='';
-function postNew(){const i=$('#pif');if(i)i.click()}
+function postNew(){sheet(`<b>নতুন পোস্ট</b><button class="btn" onclick="closeS();$('#pif').click()">📷 ছবি পোস্ট করুন</button><button class="btn o" onclick="postText()">✍️ শুধু লেখা পোস্ট করুন</button><button class="btn o" onclick="closeS()">বাতিল</button>`)}
+function postText(){closeS();sheet(`<b>✍️ লেখা পোস্ট</b><textarea id="ptx" rows="5" maxlength="600" placeholder="মনের কথা লিখুন..." style="border-radius:18px;resize:none;font-size:17px"></textarea><button class="btn" onclick="postDoText()">পোস্ট করুন</button><button class="btn o" onclick="closeS()">বাতিল</button>`);setTimeout(()=>{const t=$('#ptx');if(t)t.focus()},150)}
+async function postDoText(){
+  const cap=(($('#ptx')||{}).value||'').trim();if(!cap)return toast('কিছু লিখুন');
+  try{
+    await addDoc(collection(db,'posts'),{owner:ME.id,name:ME.name,cap,img:false,t:Date.now(),likes:[],cc:0});
+    closeS();toast('পোস্ট হয়েছে ✅');
+    const mine=FEED.filter(x=>x.owner==ME.id).sort((a,b)=>b.t-a.t).slice(4);
+    mine.forEach(x=>{deleteDoc(doc(db,'posts',x.id)).catch(()=>{});deleteDoc(doc(db,'postImgs',x.id)).catch(()=>{})});
+  }catch(e){toast('পোস্ট হয়নি: '+(e.code||''))}
+}
 function pickPost(e){
   const f=e.files[0];e.value='';if(!f)return;
   const r=new FileReader();
@@ -1397,7 +1397,7 @@ async function postDo(){
   try{
     const ref=doc(collection(db,'posts'));
     await setDoc(doc(db,'postImgs',ref.id),{owner:ME.id,d});
-    await setDoc(ref,{owner:ME.id,name:ME.name,cap,t:Date.now(),likes:[],cc:0});
+    await setDoc(ref,{owner:ME.id,name:ME.name,cap,img:true,t:Date.now(),likes:[],cc:0});
     PTMP='';closeS();toast('পোস্ট হয়েছে ✅');
     const mine=FEED.filter(x=>x.owner==ME.id&&x.id!=ref.id).sort((a,b)=>b.t-a.t).slice(4);
     mine.forEach(x=>{deleteDoc(doc(db,'posts',x.id)).catch(()=>{});deleteDoc(doc(db,'postImgs',x.id)).catch(()=>{})});
@@ -1667,7 +1667,7 @@ window.addEventListener('popstate',()=>{
   if(Date.now()-hkaLast<2200){history.back();return}
   hkaLast=Date.now();toast('বের হতে আবার Back চাপুন');hkaArm();
 });
-Object.assign(window,{postReply,postCancelReply,postNew,pickPost,postDo,postMenu,postDel,postLike,postCm,postSend,postCDel,postZoom,npOpen,closeNP,npReply,npCancelReply,npEmo,npAdd,npSend,npLike,npDel,npDelDo,crZoom,crSave,closeCrop,ndDel,ndAll,closeNF,nfAct,cancelInvite,acceptGroup,declineGroup,svDelDo,stReact,stPostVid,stSheet,stText,stG,stPostImg,stPostTxt,pickStory,stOpen,svNext,svPrev,closeSV,svDel,svViews,stClear,ntReact,notifSheet,openU,closeU,upAct,bioSheet,bioSave,coverSheet,pickCover,rmCover,aboutSheet,ntEdit,ntIn,ntSave,ntDel,ntView,loadNotes,$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,toggleReg,rpt,chatMenu,msgMenu,delMsg,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang,themeSheet,setTheme,pickThemeImg,pwSheet,changePw,fsSheet,setFS,toggleLastSeen,blockedSheet,toggleBlock,toggleMute,toggleStar,starList,toggleReaction,fwdSheet,fwdTo,typing,groupCreateSheet,toggleGSel,pickGroupImg,createGroup,openGroup,groupMenu,groupMembers,removeMember,addMemberSheet,addMember,leaveGroupAsk,leaveGroup,groupEditSheet,saveGroupEdit,pickGroupImg2,chatRowMenu,removeChat});
+Object.assign(window,{postText,postDoText,postReply,postCancelReply,postNew,pickPost,postDo,postMenu,postDel,postLike,postCm,postSend,postCDel,postZoom,npOpen,closeNP,npReply,npCancelReply,npEmo,npAdd,npSend,npLike,npDel,npDelDo,crZoom,crSave,closeCrop,ndDel,ndAll,closeNF,nfAct,cancelInvite,acceptGroup,declineGroup,svDelDo,stReact,stPostVid,stSheet,stText,stG,stPostImg,stPostTxt,pickStory,stOpen,svNext,svPrev,closeSV,svDel,svViews,stClear,ntReact,notifSheet,openU,closeU,upAct,bioSheet,bioSave,coverSheet,pickCover,rmCover,aboutSheet,ntEdit,ntIn,ntSave,ntDel,ntView,loadNotes,$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,toggleReg,rpt,chatMenu,msgMenu,delMsg,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang,themeSheet,setTheme,pickThemeImg,pwSheet,changePw,fsSheet,setFS,toggleLastSeen,blockedSheet,toggleBlock,toggleMute,toggleStar,starList,toggleReaction,fwdSheet,fwdTo,typing,groupCreateSheet,toggleGSel,pickGroupImg,createGroup,openGroup,groupMenu,groupMembers,removeMember,addMemberSheet,addMember,leaveGroupAsk,leaveGroup,groupEditSheet,saveGroupEdit,pickGroupImg2,chatRowMenu,removeChat});
 render();
 </script>
 </body>
