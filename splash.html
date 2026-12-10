@@ -46,7 +46,7 @@ h1{position:relative;margin-top:34px;font-size:clamp(34px,11vw,56px);font-weight
 function hideSplash(){
   var s=document.getElementById('splash');
   s.classList.add('hide');
-  setTimeout(function(){s.style.display='none';document.getElementById('app').style.display='block';},600);
+  setTimeout(function(){location.href='chat.html';},600);
 }
 setTimeout(hideSplash,5000);
 </script>
