@@ -1,0 +1,17 @@
+{
+  "name": "HKA Connect",
+  "short_name": "HKA Connect",
+  "description": "Stay Connected • Stay Happy",
+  "id": "/hka-messenger/chat.html",
+  "start_url": "./chat.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#0b4be0",
+  "theme_color": "#0b4be0",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
