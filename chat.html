@@ -631,6 +631,14 @@ background:radial-gradient(ellipse at 50% 35%,#1f6bff 0%,#0a2fd0 35%,#021a96 65%
 @keyframes hnSpin{to{transform:rotate(360deg)}}
 @keyframes hnPulse{50%{transform:scale(1.18)}}
 @keyframes hnL{to{width:0}}
+.anc{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto;padding:4px 0}
+.anm{max-width:82%;padding:9px 13px;border-radius:18px;font-size:14px;word-break:break-word}
+.anm small{display:block;font-size:10.5px;opacity:.65;margin-top:2px}
+.anm.out small{color:#dbe8ff;opacity:1}
+.anm.in{align-self:flex-start;background:var(--ln);color:var(--tx);border-bottom-left-radius:6px}
+.anm.out{align-self:flex-end;background:var(--ac);color:#fff;border-bottom-right-radius:6px}
+.anr{display:flex;gap:8px;align-items:center}.anr input{flex:1;width:auto}
+.ansend{flex:none;border:0;border-radius:26px;padding:11px 18px;color:#fff;font:inherit;font-weight:600;background:linear-gradient(90deg,var(--t1),var(--t2));cursor:pointer}
 </style>
 </head>
 <body>
@@ -852,7 +860,7 @@ function hnPop(o){
   if(!ME)return;hnSys(o);if(document.hidden)return;
   if(!hnEl){hnEl=document.createElement('div');hnEl.id='hn';document.body.appendChild(hnEl)}
   const el=hnEl,cnt=el.classList.contains('on')&&!el.classList.contains('out')?(+el.dataset.n||1)+1:1;el.dataset.n=cnt;
-  const ic={msg:'💬',fr:'🤝',cm:'💭',gp:'👥',rx:'❤️'}[o.k]||'🔔';
+  const ic={msg:'💬',fr:'🤝',cm:'💭',gp:'👥',rx:'❤️',ad:'📢'}[o.k]||'🔔';
   const pa=o.photo?`<img src="${E(o.photo)}" alt="">`:E((o.name||'?')[0].toUpperCase());
   el.innerHTML=`<div class="hnc"><div class="hna"><i class="hnr"></i><div class="hnp">${pa}</div><b class="hni">${ic}</b></div><div class="hnb"><small>${E(o.tag)}${cnt>1?' · আরও '+(cnt-1)+'টি':''}</small><strong>${E(o.name)}</strong><span>${E((o.text||'').replace(/\s+/g,' ').slice(0,90))}</span></div><button class="hnx" aria-label="বন্ধ">✕</button><i class="hnl"></i></div>`;
   const c=el.firstChild;
@@ -924,12 +932,43 @@ function hnInv(s){
     hnPop({k:'gp',name:g.name||'গ্রুপ',photo:g.photo||'',text:'আপনাকে গ্রুপে আমন্ত্রণ জানানো হয়েছে',tag:'গ্রুপের আমন্ত্রণ',go:()=>notifSheet()})});
   HN.inv=ids;
 }
+/* ===== Admin notices (HKA Admin -> user, user can reply) ===== */
+let ANT=[];
+const antSeen=()=>{try{return JSON.parse(localStorage.getItem(PK('hka_adr'))||'[]')}catch(e){return[]}};
+const antUnread=()=>{const sn=antSeen();return ANT.filter(m=>m.from=='admin'&&!m.read&&!sn.includes(m.id)).length};
+function hnAnt(s){const f=!HN.init.adm;HN.init.adm=1;if(f)return;
+  s.docChanges().forEach(ch=>{if(ch.type!='added'||ch.doc.metadata.hasPendingWrites)return;const c=ch.doc.data();if(c.from!='admin')return;
+    if($('#anc')&&!document.hidden)return;
+    hnPop({k:'ad',name:'HKA Admin',photo:LOGO,text:c.text||'',tag:'📢 অ্যাডমিন নোটিশ',go:()=>antOpen()})});
+}
+function antOpen(){
+  closeNF();closeS();
+  sheet(`<b>📢 অ্যাডমিন নোটিশ</b><div id="anc" class="anc"></div><div class="anr"><input id="ani" placeholder="রিপ্লাই লিখুন…" maxlength="1000" onkeydown="if(event.key==='Enter')antSend()"><button class="ansend" onclick="antSend()">পাঠান</button></div><button class="btn o" onclick="closeS()">বন্ধ করুন</button>`);
+  antDraw();antMark();
+}
+function antDraw(){
+  const c=$('#anc');if(!c)return;
+  c.innerHTML=ANT.length?ANT.map(m=>`<div class="anm ${m.from=='admin'?'in':'out'}"><span>${E(m.text)}</span><small>${m.at?new Date(m.at).toLocaleString(LG=='en'?'en-US':'bn-BD',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</small></div>`).join(''):'<p class="em">কোনো নোটিশ নেই</p>';
+  c.scrollTop=c.scrollHeight;
+}
+function antMark(){
+  const un=ANT.filter(m=>m.from=='admin'&&!antSeen().includes(m.id));if(!un.length)return;
+  try{localStorage.setItem(PK('hka_adr'),JSON.stringify([...new Set([...antSeen(),...un.map(m=>m.id)])].slice(-300)))}catch(e){}
+  un.filter(m=>!m.read).forEach(m=>updateDoc(doc(db,'adminMessages',m.id),{read:true}).catch(()=>{}));
+  document.querySelectorAll('.nbadge').forEach(b=>{const n=nbCount();if(n)b.textContent=n;else b.remove()});
+}
+async function antSend(){
+  const i=$('#ani'),t=((i&&i.value)||'').trim();if(!t||!ME)return;i.value='';
+  try{await addDoc(collection(db,'adminMessages'),{uid:ME.id,name:ME.name||'',from:'user',text:t,at:Date.now(),read:false,kind:'reply'})}
+  catch(e){toast('পাঠানো যায়নি: '+(e.code||''));if(i)i.value=t}
+}
 function startAll(){hnReset();hnAsk();un.push(onSnapshot(query(collection(db,'chats'),where('members','array-contains',ME.id)),s=>{hnChats(s);CH=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.lastAt).sort((a,b)=>b.lastAt-a.lastAt);NRX=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.nr||c.sv||c.sr);ntDraw();loadP(CH.map(c=>c.members.find(x=>x!=ME.id)));if(scr=='main'&&tab=='chats')render()},()=>{}));
  un.push(onSnapshot(query(collection(db,'chats'),where('invited','array-contains',ME.id)),s=>{hnInv(s);GINV=s.docs.map(d=>({id:d.id,...d.data()}));ntDraw();if(scr=='main'&&tab=='chats'&&!$('.ov'))render()},()=>{}));
  un.push(onSnapshot(query(collection(db,'noteComments'),where('owner','==',ME.id)),s=>{hnCm(s,'nc',0);NCOM=s.docs.map(d=>({id:d.id,...d.data()}));ntDraw();if(scr=='main'&&tab=='chats'&&!$('.ov')&&!$('#np')&&!$('#nf'))render()},()=>{}));
  un.push(onSnapshot(query(collection(db,'noteComments'),where('toUser','==',ME.id)),s=>{hnCm(s,'nr',0);NREP=s.docs.map(d=>({id:d.id,...d.data()}));if(scr=='main'&&tab=='chats'&&!$('.ov')&&!$('#np')&&!$('#nf'))render()},()=>{}));
  un.push(onSnapshot(query(collection(db,'postComments'),where('owner','==',ME.id)),s=>{hnCm(s,'pc',1);PCOM=s.docs.map(d=>({id:d.id,...d.data()}));if(scr=='main'&&tab=='chats'&&!$('.ov')&&!$('#np')&&!$('#nf')&&!$('#up'))render()},()=>{}));
  un.push(onSnapshot(query(collection(db,'postComments'),where('toUser','==',ME.id)),s=>{hnCm(s,'pr',1);PREP=s.docs.map(d=>({id:d.id,...d.data()}));if(scr=='main'&&tab=='chats'&&!$('.ov')&&!$('#np')&&!$('#nf')&&!$('#up'))render()},()=>{}));
+ un.push(onSnapshot(query(collection(db,'adminMessages'),where('uid','==',ME.id)),s=>{hnAnt(s);ANT=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at||0)-(b.at||0));if($('#anc')){antDraw();antMark()}else if(scr=='main'&&tab=='chats'&&!$('.ov')&&!$('#np')&&!$('#nf'))render();if($('#nf'))nfDraw()},()=>{}));
  feedListen();un.push(()=>{FEEDU.forEach(f=>{try{f()}catch(e){}});FEEDU=[];FEED=[];FEEDK=''});
  const beat=()=>{if(ME){updateDoc(doc(db,'users',ME.id),{lastSeen:Date.now()}).catch(()=>{});if(cur)loadP(cur.isGroup?(cur.members||[]).filter(x=>x!=ME.id):[cur.o])}};beat();hb=setInterval(beat,25000);if(isAdm()&&!ME.isAdmin)updateDoc(doc(db,'users',ME.id),{isAdmin:true}).catch(()=>{});clearInterval(ntI);loadNotes();ntI=setInterval(loadNotes,60000)}
 async function loadP(ids){let ch=0;await Promise.all([...new Set(ids)].filter(Boolean).map(async i=>{if(P[i]&&Date.now()-P[i].t<25000)return;try{const s=await getDoc(doc(db,'users',i));if(s.exists()){P[i]={...s.data(),id:i,t:Date.now()};ch=1}}catch(e){}}));if(ch){if(cur)head();else if(scr=='main'&&tab=='chats')render()}}
@@ -1560,10 +1599,11 @@ async function upAct(fn,id){try{await window[fn](id)}catch(e){}setTimeout(()=>{i
 function ndGet(){try{return JSON.parse(localStorage.getItem(PK('hka_nd'))||'[]')}catch(e){return []}}
 function ndAdd(ks){try{localStorage.setItem(PK('hka_nd'),JSON.stringify([...new Set([...ndGet(),...ks])].slice(-400)))}catch(e){}}
 const unreadChats=()=>{const d=ndGet();return CH.filter(c=>c.lastBy!=ME.id&&c.lastAt>((c.reads||{})[ME.id]||0)&&!d.includes('m_'+c.id+'_'+c.lastAt))};
-const nbCount=()=>{const d=ndGet();return (postFull()&&!d.includes(plKey())?1:0)+unreadChats().length+(ME.friendReq||[]).filter(i=>!d.includes('f_'+i)).length+GINV.filter(g=>!d.includes('g_'+g.id)).length+nrUnseen()+ncUnseen()+pcUnseen()};
+const nbCount=()=>{const d=ndGet();return (postFull()&&!d.includes(plKey())?1:0)+unreadChats().length+(ME.friendReq||[]).filter(i=>!d.includes('f_'+i)).length+GINV.filter(g=>!d.includes('g_'+g.id)).length+nrUnseen()+ncUnseen()+pcUnseen()+antUnread()};
 function nfItems(){
   const d=ndGet(),out=[];
   const row=(k,sec,fn,ava,title,sub,extra)=>out.push({k,sec,h:`<div class="row" onclick="${fn}">${ava}<div class="f"><b>${title}</b>${sub?`<p class="mu">${sub}</p>`:''}${extra&&extra.big?`<div style="font-size:22px;word-break:break-all">${extra.big}</div>`:''}</div>${extra&&extra.btn?extra.btn:''}<button class="nfx" onclick="event.stopPropagation();ndDel('${k}')">✕</button></div>`});
+  if(ANT.length){const l=ANT[ANT.length-1],un=antUnread(),k='ad_'+l.id;if(!d.includes(k))row(k,'অ্যাডমিন নোটিশ',"closeNF();antOpen()",av({name:'HKA Admin',photo:LOGO},42),'📢 HKA Admin'+(un?' · '+un+'টি নতুন':''),(l.from=='admin'?'':'আপনি: ')+E(String(l.text||'').slice(0,60)),{})}
   GINV.forEach(g=>{const k='g_'+g.id;if(d.includes(k))return;row(k,'গ্রুপের আমন্ত্রণ',"void 0",av({name:g.name||'গ্রুপ',photo:g.photo||''},42),'👥 '+E(g.name||'গ্রুপ'),E((g.names||{})[g.admin]||'অ্যাডমিন')+' আপনাকে আমন্ত্রণ জানিয়েছে',{btn:`<button class="chip" onclick="event.stopPropagation();acceptGroup('${g.id}')">গ্রহণ</button><button class="chip o" onclick="event.stopPropagation();nfAct('declineGroup','${g.id}')">বাতিল</button>`})});
   (ME.friendReq||[]).forEach(i=>{const p=P[i],k='f_'+i;if(!p||d.includes(k))return;row(k,'বন্ধুর অনুরোধ',`openU('${p.id}')`,av(p,42),E(p.name),'বন্ধুর অনুরোধ পাঠিয়েছে',{btn:`<button class="chip" onclick="event.stopPropagation();nfAct('acceptReq','${p.id}')">গ্রহণ</button><button class="chip o" onclick="event.stopPropagation();nfAct('declineReq','${p.id}')">বাতিল</button>`})});
   [...ncList(),...nrepList()].sort((a,b)=>b.t-a.t).forEach(x=>{const k='nc_'+x.id,mine=x.owner==ME.id;if(d.includes(k))return;row(k,'নোটে কমেন্ট',`closeNF();npOpen('${x.owner}')`,av(P[x.from]||{name:x.name||''},42),E(x.name||'বন্ধু'),(x.toUser==ME.id&&!mine?'আপনার কমেন্টে রিপ্লাই দিয়েছে: ':'আপনার নোটে কমেন্ট করেছে: ')+E(String(x.text).slice(0,60)))});
@@ -1948,7 +1988,7 @@ window.addEventListener('popstate',()=>{
   if(Date.now()-hkaLast<2200){history.back();return}
   hkaLast=Date.now();toast('বের হতে আবার Back চাপুন');hkaArm();
 });
-Object.assign(window,{postFullSheet,moreTog,upMore,setTog,pfMenu,postText,postDoText,postReply,postCancelReply,postNew,pickPost,postDo,postMenu,postDel,postLike,postCm,postSend,postCDel,postZoom,npOpen,closeNP,npReply,npCancelReply,npEmo,npAdd,npSend,npLike,npDel,npDelDo,crZoom,crSave,closeCrop,ndDel,ndAll,closeNF,nfAct,cancelInvite,acceptGroup,declineGroup,svDelDo,stReact,stPostVid,stSheet,stText,stG,stPostImg,stPostTxt,pickStory,stOpen,svNext,svPrev,closeSV,svDel,svViews,stClear,ntReact,notifSheet,openU,closeU,upAct,bioSheet,bioSave,coverSheet,pickCover,rmCover,aboutSheet,ntEdit,ntIn,ntSave,ntDel,ntView,loadNotes,$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,toggleReg,rpt,chatMenu,msgMenu,delMsg,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang,themeSheet,setTheme,pickThemeImg,pwSheet,changePw,fsSheet,setFS,toggleLastSeen,blockedSheet,toggleBlock,toggleMute,toggleStar,starList,toggleReaction,fwdSheet,fwdTo,typing,groupCreateSheet,toggleGSel,pickGroupImg,createGroup,openGroup,groupMenu,groupMembers,removeMember,addMemberSheet,addMember,leaveGroupAsk,leaveGroup,groupEditSheet,saveGroupEdit,pickGroupImg2,chatRowMenu,removeChat});
+Object.assign(window,{antOpen,antSend,postFullSheet,moreTog,upMore,setTog,pfMenu,postText,postDoText,postReply,postCancelReply,postNew,pickPost,postDo,postMenu,postDel,postLike,postCm,postSend,postCDel,postZoom,npOpen,closeNP,npReply,npCancelReply,npEmo,npAdd,npSend,npLike,npDel,npDelDo,crZoom,crSave,closeCrop,ndDel,ndAll,closeNF,nfAct,cancelInvite,acceptGroup,declineGroup,svDelDo,stReact,stPostVid,stSheet,stText,stG,stPostImg,stPostTxt,pickStory,stOpen,svNext,svPrev,closeSV,svDel,svViews,stClear,ntReact,notifSheet,openU,closeU,upAct,bioSheet,bioSave,coverSheet,pickCover,rmCover,aboutSheet,ntEdit,ntIn,ntSave,ntDel,ntView,loadNotes,$,adm,adPw,bioReg,bioGo,lockAd,askS,setS,doneR,toggleReg,rpt,chatMenu,msgMenu,delMsg,sendReq,acceptReq,declineReq,cancelReq,unfriendAsk,unfriend,doR,att,pickImg,recSheet,recGo,recCancel,zoom,setM,reg,login,forgot,go,doSearch,openChat,back,send,sendOrMic,dark,cp,shr,ed,sv,lo,closeS,fitVV,openProf,closeProf,photoSheet,pickProf,rmPhoto,langSheet,setLang,themeSheet,setTheme,pickThemeImg,pwSheet,changePw,fsSheet,setFS,toggleLastSeen,blockedSheet,toggleBlock,toggleMute,toggleStar,starList,toggleReaction,fwdSheet,fwdTo,typing,groupCreateSheet,toggleGSel,pickGroupImg,createGroup,openGroup,groupMenu,groupMembers,removeMember,addMemberSheet,addMember,leaveGroupAsk,leaveGroup,groupEditSheet,saveGroupEdit,pickGroupImg2,chatRowMenu,removeChat});
 render();
 </script>
 <script>
