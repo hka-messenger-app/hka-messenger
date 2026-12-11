@@ -823,10 +823,11 @@ function langSheet(){closeS();sheet(`<b>ভাষা বেছে নিন</b><
 function setLang(l){LG=l=='en'?'en':'bn';try{localStorage.setItem('hka_l',LG)}catch(e){}document.documentElement.lang=LG;closeS();render();toast('ভাষা পরিবর্তন হয়েছে')}
 /* ---------- /Language ---------- */
 
+let OFFL=false;
 function render(){
   const a=$('#app');if(scr=='auth'||scr=='splash')closeU();
   a.className=(scr=='main'&&tab=='chats'&&CH.length)?'home-bg':'';
-  a.innerHTML=scr=='splash'?`<div class="sp">${logo(120)}<h1 style="margin-top:16px;font-size:34px">HKA Connect</h1><p>সবার সাথে, সব জায়গায়।</p></div>`:scr=='auth'?authV():scr=='chat'?chatV():scr=='profile'?profV():scr=='admin'?admV():mainV();
+  a.innerHTML=scr=='splash'?`<div class="sp">${logo(120)}<h1 style="margin-top:16px;font-size:34px">HKA Connect</h1><p>সবার সাথে, সব জায়গায়।</p>${OFFL?'<p style="margin-top:16px">📡 ইন্টারনেট নেই — সংযোগ এলে নিজে থেকেই চালু হবে</p>':''}</div>`:scr=='auth'?authV():scr=='chat'?chatV():scr=='profile'?profV():scr=='admin'?admV():mainV();
   if(scr=='chat')drawM();
 }
 
@@ -844,7 +845,7 @@ onAuthStateChanged(auth,u=>{
  if(!u){un.forEach(f=>f());un=[];clearInterval(hb);ME=null;CH=[];cur=null;authReady=false;scr='auth';render();return}
  if(authReady&&ME&&ME.id==u.uid)return;
  authReady=true;
- un.push(onSnapshot(doc(db,'users',u.uid),s=>{if(!s.exists()){setTimeout(()=>{if(!ME&&auth.currentUser){toast('প্রোফাইল তৈরি হয়নি, আবার লগইন করুন');signOut(auth)}},7000);return}
+ un.push(onSnapshot(doc(db,'users',u.uid),s=>{if(!s.exists()){if(s.metadata.fromCache||!navigator.onLine){if(!ME){OFFL=true;scr='splash';render()}return}setTimeout(()=>{if(!ME&&auth.currentUser&&navigator.onLine){toast('প্রোফাইল তৈরি হয়নি, আবার লগইন করুন');signOut(auth)}},7000);return}OFFL=false;
   const first=!ME;
   const _or=ME?(ME.friendReq||[]):null;ME={id:u.uid,...s.data()};if(_or)hnReq(_or);if(susp(ME)){toast('আপনার অ্যাকাউন্ট '+(ME.suspendedUntil==-1?'স্থায়ীভাবে':new Date(ME.suspendedUntil).toLocaleString(LG=='en'?'en-US':'bn-BD')+' পর্যন্ত')+' বন্ধ');signOut(auth);return}
   if(first){scr='main';tab='chats';render();startAll()}else if((scr=='profile'||(scr=='main'&&tab=='me'))&&!$('.ov'))render()},e=>toast('ডেটাবেস অনুমতি সমস্যা')))});
@@ -854,7 +855,7 @@ let HN={ch:{},cm:new Set(),inv:null,init:{},rx:{},pl:{},cl:{}},hnEl=null,hnTm=0,
 const hnReset=()=>{HN={ch:{},cm:new Set(),inv:null,init:{},rx:{},pl:{},cl:{}}};
 function hnAsk(){try{if('Notification' in window&&Notification.permission=='default'&&!localStorage.getItem('hka_nask')){document.addEventListener('click',()=>{try{localStorage.setItem('hka_nask','1');Notification.requestPermission().catch(()=>{})}catch(e){}},{once:true})}}catch(e){}}
 function hnSound(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;hnAC=hnAC||new A();if(hnAC.state=='suspended')hnAC.resume();const t=hnAC.currentTime;[[880,0],[1320,.09]].forEach(([f,d])=>{const o=hnAC.createOscillator(),g=hnAC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.12,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.28);o.connect(g);g.connect(hnAC.destination);o.start(t+d);o.stop(t+d+.3)})}catch(e){}}
-function hnSys(o){try{if(!document.hidden||!('Notification' in window)||Notification.permission!='granted')return;const opt={body:o.text,tag:'hka-'+o.k,renotify:true};if(o.photo&&/^https?:/.test(o.photo))opt.icon=o.photo;if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(o.name,opt)).catch(()=>{try{new Notification(o.name,opt)}catch(e){}});else new Notification(o.name,opt)}catch(e){}}
+function hnSys(o){try{if(!('Notification' in window)||Notification.permission!='granted')return;const opt={body:o.text,tag:'hka-'+o.k+'-'+(o.name||''),timestamp:Date.now(),data:{k:o.k}};if(document.hidden){opt.renotify=true;opt.vibrate=[120,60,120]}else opt.silent=true;opt.icon=(o.photo&&/^https?:/.test(o.photo))?o.photo:LOGO;if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(o.name,opt)).catch(()=>{try{new Notification(o.name,opt)}catch(e){}});else new Notification(o.name,opt)}catch(e){}}
 function hnClose(){clearTimeout(hnTm);if(!hnEl)return;hnEl.classList.add('out');const e=hnEl;setTimeout(()=>{e.classList.remove('on','out');e.innerHTML='';e.dataset.n=0},380)}
 function hnPop(o){
   if(!ME)return;hnSys(o);if(document.hidden)return;
