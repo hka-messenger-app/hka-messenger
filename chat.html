@@ -654,7 +654,9 @@ background:radial-gradient(ellipse at 50% 35%,#1f6bff 0%,#0a2fd0 35%,#021a96 65%
 </div>
 <div class="sp-globe"></div><div class="sp-globe-shade"></div>
 </div>
-<script>setTimeout(function(){var s=document.getElementById('splash');if(!s)return;s.classList.add('hide');setTimeout(function(){s.remove()},700)},5000);</script>
+<script>(function(){var t0=Date.now(),iv=setInterval(function(){var s=document.getElementById('splash');if(!s){clearInterval(iv);return}var el=Date.now()-t0;
+/* পৃথিবীর স্প্ল্যাশ কমপক্ষে ৫ সেকেন্ড থাকবে; অ্যাপ লোড শেষ না হলে (দ্বিতীয় লোডিং স্ক্রিন যেন না দেখা যায়) সর্বোচ্চ ২০ সেকেন্ড পর্যন্ত থাকবে */
+if(el>=5000&&(!document.querySelector('#app .sp')||el>=20000)){clearInterval(iv);s.classList.add('hide');setTimeout(function(){s.remove()},700)}},250)})();</script>
 <div id="deco" aria-hidden="true">
 <svg class="ht" style="top:8%;left:6%;width:30px;animation-delay:0s" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.35-10.1-9C.4 9.1 1 5.9 3.6 4.4c2.1-1.2 4.4-.6 5.9 1.1l.5.6.5-.6c1.5-1.7 3.8-2.3 5.9-1.1 2.6 1.5 3.2 4.7 1.7 7.6C19.5 16.65 12 21 12 21z" fill="#fff" fill-opacity="0.65"/></svg>
 <svg class="ht" style="top:13%;right:9%;width:20px;animation-delay:1s" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.35-10.1-9C.4 9.1 1 5.9 3.6 4.4c2.1-1.2 4.4-.6 5.9 1.1l.5.6.5-.6c1.5-1.7 3.8-2.3 5.9-1.1 2.6 1.5 3.2 4.7 1.7 7.6C19.5 16.65 12 21 12 21z" fill="#fff" fill-opacity="0.55"/></svg>
