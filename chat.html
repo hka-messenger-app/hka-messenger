@@ -2107,5 +2107,13 @@ render();
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
+<style>
+body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+img,a{-webkit-user-drag:none}
+</style>
+<script>
+['contextmenu','dragstart','selectstart'].forEach(function(n){document.addEventListener(n,function(e){var t=e.target.nodeType==1?e.target:e.target.parentElement;if(!t||!t.closest('input,textarea,[contenteditable="true"]'))e.preventDefault()},true)});
+</script>
 </body>
 </html>
